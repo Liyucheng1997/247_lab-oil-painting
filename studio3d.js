@@ -42,16 +42,16 @@ const BRISTLE_RGB = [214,196,158];
 const STAGES = [
   {t:"绷画布 · 刷底料", en:"Priming",
    d:"画布刚绷上内框，还是生亚麻色。先刷石膏底料（gesso）封住纤维——不刷底，油会被麻布吸走，画面发暗还会腐蚀纤维。",
-   actions:[["gesso","🖌 刷两遍石膏底料"]]},
+   actions:[["gesso","刷两遍石膏底料"]]},
   {t:"选题 · 构图", en:"Composition",
    d:"窗下摆好了一组静物：陶罐、酒瓶、苹果、梨和柠檬，阳光从左上方斜射进来。眯起眼睛，只看亮、中、暗三大块。也可以上传参考图，夹在画架旁边。",
-   actions:[["ref","🖼 上传参考图"],["refClear","移除参考图"]]},
+   actions:[["ref","上传参考图"],["refClear","移除参考图"]]},
   {t:"挤颜料 · 布置调色板", en:"Setting the Palette",
-   d:"颜料按从浅到深挤在调色板边缘：白、黄、红、棕、绿、蓝、黑。中间留空用来调色。点左侧颜料管，或在调色台上直接点 3D 颜料管。",
-   actions:[["squeezeAll","🎨 一键挤好常用色"],["mode:palette","去调色台调色"]]},
+   d:"颜料按从浅到深挤在调色板边缘：白、黄、红、棕、绿、蓝、黑。中间留空用来调色。点颜料管就能挤出来。",
+   actions:[["squeezeAll","一键挤好常用色"],["mode:palette","去调色台调色"]]},
   {t:"有色底 · Imprimatura", en:"Toned Ground",
    d:"调色刀挑一点熟赭（可加一点点熟褐），在调色板中间推开；用平头笔蘸取，把稀释度调高，薄薄铺满整张画布。暖棕底能统一画面，也让中间调更好判断。",
-   actions:[["tone","🟤 用笔上的颜色快速铺底"]], preset:{tool:"flat", size:60, thin:80}},
+   actions:[["tone","用笔上的颜色快速铺底"]], preset:{tool:"flat", size:60, thin:80}},
   {t:"起形 · Drawing", en:"Drawing",
    d:"小圆头笔蘸稀释的熟褐，轻轻定出每个物体的位置、大小和轮廓。先找比例，不画细节；画错了直接用布擦掉（撤销）。",
    preset:{tool:"round", size:5, thin:65}},
@@ -69,13 +69,13 @@ const STAGES = [
    preset:{tool:"knife", size:12, thin:0}},
   {t:"晾干 · 罩染", en:"Glazing",
    d:"等颜料干透（这里可以快进三天，画面会从湿亮变成哑光），再用大量稀释的透明色（深茜红、群青）薄罩一层，让暗部更深、色彩更沉。",
-   actions:[["dry","⏳ 晾干（快进三天）"]], preset:{tool:"flat", size:40, thin:90}},
+   actions:[["dry","晾干（快进三天）"]], preset:{tool:"flat", size:40, thin:90}},
   {t:"上光油 · Varnish", en:"Varnish",
    d:"油画干透半年后上光油：保护画面不受灰尘和紫外线侵害，也让变哑的颜色重新饱满透亮。",
-   actions:[["varnish","✨ 刷上光油"]]},
+   actions:[["varnish","刷上光油"]]},
   {t:"签名 · 装框 · 挂墙", en:"Sign & Hang",
    d:"在右下角签上名字，装进金色画框，挂到画室的墙上。挂好的作品会一直留在这间画室里。",
-   actions:[["sign","✍ 签名"],["frame","🖼 装框 / 取下画框"],["hang","🏛 挂到墙上"]], sign:true},
+   actions:[["sign","签名"],["frame","装框 / 取下画框"],["hang","挂到墙上"]], sign:true},
 ];
 
 /* ---------- 工具函数 ---------- */
@@ -116,63 +116,41 @@ function nearestPigment(rgb){
 }
 
 /* ---------- 界面骨架 ---------- */
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 root.innerHTML = `
-  <div id="a3Side">
-    <div class="tool-section">
-      <h3>作画流程 · THE PROCESS</h3>
-      <ol id="a3Stages"></ol>
-      <div id="a3StageCard"></div>
+  <div id="a3View" data-mode="roam">
+    <div id="a3Modes" class="seg">
+      <button data-mode="roam" title="快捷键 1">四处看看</button>
+      <button data-mode="paint" title="快捷键 2">画画</button>
+      <button data-mode="palette" title="快捷键 3">调色</button>
     </div>
-    <div class="tool-section">
-      <h3>工 具 · TOOLS</h3>
-      <div class="brush-grid" id="a3Tools"></div>
-      <label class="slider-label"><span>笔刷大小</span><span id="a3SizeVal">16</span></label>
-      <input type="range" id="a3Size" min="2" max="90" value="16">
-      <label class="slider-label"><span>稀释度（调和油）</span><span id="a3ThinVal">25%</span></label>
-      <input type="range" id="a3Thin" min="0" max="100" value="25">
-      <div class="a3-note">0% 管装原色·厚涂 ←→ 100% 稀薄透明·罩染</div>
+    <div id="a3StageCard"></div>
+    <div id="a3Dock" class="dock">
+      <div class="dock-tools only-paint" id="a3Tools"></div>
+      <div id="a3Tubes" class="only-palette"></div>
+      <i class="sep"></i>
+      <div id="a3Load"><span id="a3LoadSw"></span><div><div id="a3LoadName">圆头笔 · 干净</div><div id="a3LoadBar"><i></i></div></div></div>
+      <label class="dock-range only-paint">粗细 <output id="a3SizeVal">16</output><input type="range" id="a3Size" min="2" max="90" value="16"></label>
+      <label class="dock-range only-paint" title="0% 管装原色厚涂，100% 稀薄透明罩染">稀释 <output id="a3ThinVal">25%</output><input type="range" id="a3Thin" min="0" max="100" value="25"></label>
+      <button class="btn only-palette" data-tool-btn="knife">用调色刀调匀</button>
+      <button class="round-btn only-paint" data-act="undo" title="撤销 Ctrl+Z" aria-label="撤销">${ico("undo")}</button>
+      <details class="pop pop-right">
+        <summary class="round-btn" title="更多" aria-label="更多">${ico("more")}</summary>
+        <div class="pop-card">
+          <button class="menu-item" data-act="wash">洗笔</button>
+          <button class="menu-item" data-act="wipe">擦调色刀</button>
+          <button class="menu-item" data-act="scrape">刮净调色板</button>
+          <button class="menu-item" data-act="dry">晾干画布</button>
+          <button class="menu-item" data-act="save">保存图片</button>
+          <button class="menu-item danger" data-act="new">换一张新画布</button>
+          <div class="seg seg-fill"><button class="active" data-light="day">午后窗光</button><button data-light="night">夜晚灯下</button></div>
+        </div>
+      </details>
     </div>
-    <div class="tool-section">
-      <h3>颜 料 管 · TUBES</h3>
-      <div id="a3Tubes"></div>
-      <div class="a3-note">点一下＝挤一坨到调色板边缘</div>
-    </div>
-    <div class="tool-section">
-      <h3>清 洁 · CLEAN UP</h3>
-      <div class="a3-grid2">
-        <button class="action-btn" data-act="wash">🫙 洗笔</button>
-        <button class="action-btn" data-act="wipe">🧽 擦调色刀</button>
-        <button class="action-btn" data-act="scrape" style="grid-column:1/-1">🧹 刮净调色板中间</button>
-      </div>
-    </div>
-    <div class="tool-section">
-      <h3>画 布 · CANVAS</h3>
-      <div class="a3-grid2">
-        <button class="action-btn" data-act="undo">↩ 撤销</button>
-        <button class="action-btn" data-act="dry">⏳ 晾干</button>
-        <button class="action-btn" data-act="save">💾 存 PNG</button>
-        <button class="action-btn danger" data-act="new">🆕 新画布</button>
-      </div>
-    </div>
-    <div class="tool-section">
-      <h3>光 线 · LIGHT</h3>
-      <div class="a3-grid2">
-        <button class="action-btn active" data-light="day">☀ 午后窗光</button>
-        <button class="action-btn" data-light="night">🕯 夜晚灯下</button>
-      </div>
-    </div>
-  </div>
-  <div id="a3View">
-    <div id="a3Modes">
-      <button data-mode="roam">🚶 漫游画室 <kbd>1</kbd></button>
-      <button data-mode="paint">🖌 站到画架前 <kbd>2</kbd></button>
-      <button data-mode="palette">🎨 调色台 <kbd>3</kbd></button>
-    </div>
-    <div id="a3Load"><span id="a3LoadSw"></span><div><div id="a3LoadName">圆头笔 · 干净</div><div id="a3LoadBar"><i></i></div></div></div>
     <div id="a3Tip"></div>
     <div id="a3Hint"></div>
-    <div id="a3Toast"></div>
-    <div id="a3Loading"><div class="pulse-dot"></div>正在搭建你的画室……</div>
+    <div id="a3Toast" class="toast"></div>
+    <div id="a3Loading">正在布置画室…</div>
   </div>`;
 const $ = id => document.getElementById(id);
 const view = $("a3View");
@@ -192,6 +170,8 @@ window.__atelier3dShow = function(){
   } else if(api) api.resume();
 };
 window.__atelier3dHide = function(){ visible = false; };
+let pendingHang = null;
+window.__atelier3dHang = function(url){ if(api) api.hangImage(url); else pendingHang = url; };
 window.__atelier3dSetReference = function(url){ pendingRef = url; if(api) api.setReference(url); };
 let pendingRef = null;
 
@@ -780,7 +760,7 @@ const gallery = SLOTS.map((s,i)=>{
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(CANVAS_W,CANVAS_H), new THREE.MeshStandardMaterial({map:emptyTex, roughness:0.6}));
   pic.position.z = 0.012; pic.receiveShadow = true; g.add(pic);
   tag(g,"slot",i);
-  return {g, pic, item:null};
+  return {g, pic, fr, item:null};
 });
 let galleryItems = [];
 try{ galleryItems = JSON.parse(localStorage.getItem("atelier3d.gallery")||"[]"); }catch{ galleryItems = []; }
@@ -791,7 +771,8 @@ function refreshGallery(){
     s.item = it;
     if(!it){ s.pic.material.map = emptyTex; s.pic.material.roughness=0.6; s.pic.material.needsUpdate = true; return; }
     const img = new Image();
-    img.onload = ()=>{ const t=new THREE.Texture(img); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=maxAniso; t.needsUpdate=true; s.pic.material.map=t; s.pic.material.roughness=0.35; s.pic.material.needsUpdate=true; };
+    img.onload = ()=>{ const ar=(img.width/img.height)/(CANVAS_W/CANVAS_H), sx=Math.min(1,ar), sy=Math.min(1,1/ar); s.pic.scale.set(sx,sy,1); s.fr.scale.set(sx,sy,1);   // 竖幅、方幅都按原比例挂
+      const t=new THREE.Texture(img); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=maxAniso; t.needsUpdate=true; s.pic.material.map=t; s.pic.material.roughness=0.35; s.pic.material.needsUpdate=true; };
     img.src = it.img;
   });
 }
@@ -1013,7 +994,7 @@ function doDry(){
   snapshot(); autoQueue.length=0;
   Rc.globalCompositeOperation="source-over"; Rc.fillStyle="rgb(212,212,212)"; Rc.fillRect(0,0,CW,CH);
   canvasDirty = true; markDone(9);
-  toast("⏳ 三天过去了……颜料已经干透，画面从湿亮变得哑光");
+  toast("三天过去了……颜料已经干透，画面从湿亮变得哑光");
 }
 function doVarnish(){
   snapshot();
@@ -1021,7 +1002,7 @@ function doVarnish(){
   Cc.save(); Cc.filter="saturate(1.12) contrast(1.05)"; Cc.globalCompositeOperation="copy"; Cc.drawImage(tmp,0,0); Cc.restore();
   Rc.globalCompositeOperation="source-over"; Rc.fillStyle="rgb(125,125,125)"; Rc.fillRect(0,0,CW,CH);
   paintMat.clearcoat = 0.75; state.varnished = true; canvasDirty = true; markDone(10);
-  toast("✨ 上好光油了：颜色重新饱满，表面泛起柔和的光泽");
+  toast("上好光油了：颜色重新饱满，表面泛起柔和的光泽");
 }
 function doSign(){
   const inp = $("a3SignName"); const name = (inp && inp.value.trim()) || "Atelier";
@@ -1032,22 +1013,24 @@ function doSign(){
   Cc.save(); Cc.font = "italic 30px 'Brush Script MT','Segoe Script',Georgia,cursive"; Cc.textAlign="right";
   Cc.fillStyle = rgba(col,0.92); Cc.fillText(name + " · " + new Date().getFullYear(), CW-34, CH-30); Cc.restore();
   Rc.save(); Rc.font="italic 30px Georgia"; Rc.textAlign="right"; Rc.fillStyle="rgb(55,55,55)"; Rc.fillText(name+" · 0000",CW-34,CH-30); Rc.restore();
-  canvasDirty = true; toast(`✍ 签上了：${name}`);
+  canvasDirty = true; toast(`签上了：${name}`);
 }
 function toggleFrame(force){
   state.framed = force ?? !state.framed; easelFrame.visible = state.framed;
-  if(state.framed) toast("🖼 装进了金色画框");
+  if(state.framed) toast("装进了金色画框");
 }
 function hangOnWall(){
   if(!state.framed) toggleFrame(true);
-  const url = colorCv.toDataURL("image/jpeg",0.85);
+  hangImage(colorCv.toDataURL("image/jpeg",0.85)); markDone(11);
+}
+function hangImage(url){
   // 填第一个空位；满了就替换最早的一幅
   let idx = galleryItems.findIndex(x=>!x);
   if(idx<0){ if(galleryItems.length>=SLOTS.length) galleryItems.shift(); idx = galleryItems.length; }
   galleryItems[idx] = {img:url, date:Date.now(), by:state.signName};
   try{ localStorage.setItem("atelier3d.gallery", JSON.stringify(galleryItems)); }catch{ toast("浏览器存储已满，这幅只在本次挂着"); }
-  refreshGallery(); markDone(11);
-  setTimeout(()=>{ viewSlot(idx); toast("🏛 挂好了！欢迎来到你自己的画廊。点「新画布」开始下一幅"); },150);
+  refreshGallery();
+  setTimeout(()=>{ viewSlot(idx); toast("挂好了，这是你的画廊"); },150);
 }
 function newCanvas(){
   if(!confirm("换一张新的空白画布？（当前画面会被收走，没挂到墙上的话就不在了）")) return;
@@ -1143,7 +1126,7 @@ function flyTo(p, t, dur=0.9){
   tween.toP.copy(p); tween.toT.copy(t); tween.t=0; tween.dur=dur; tween.active=true;
 }
 function setMode(m){
-  mode = m;
+  mode = m; view.dataset.mode = m;
   controls.enabled = (m==="roam");
   root.querySelectorAll("#a3Modes button").forEach(b=>b.classList.toggle("active", b.dataset.mode===m));
   if(m==="paint"){ const [p,t]=paintPose(); flyTo(p,t); }
@@ -1155,17 +1138,12 @@ function viewSlot(i){
   const s = gallery[i].g; s.updateMatrixWorld();
   const look = new THREE.Vector3(0,0,0).applyMatrix4(s.matrixWorld);
   const p = new THREE.Vector3(0,-0.05,1.7).applyMatrix4(s.matrixWorld);
-  mode = "view"; controls.enabled=false;
+  mode = "view"; view.dataset.mode = "view"; controls.enabled=false;
   root.querySelectorAll("#a3Modes button").forEach(b=>b.classList.remove("active"));
   flyTo(p, look, 1.2); setHint();
 }
 function setHint(){
-  const h = {
-    roam:"拖动旋转 · 滚轮缩放 · 右键平移 · 点画架去作画，点调色台去调色，点墙上的画框细看",
-    paint:"左键在画布上作画 · 在手中调色板上蘸色/调色 · 滚轮靠近或退后 · 右键拖动平移 · Ctrl+Z 撤销",
-    palette:"点颜料管挤颜料 · 用调色刀从颜料坨拖到中间调色 · 换画笔点调好的颜色蘸取 · 点笔筒换笔，点松节油洗笔，点抹布擦刀",
-    view:"欣赏作品 · 按 1 或点「漫游画室」回去",
-  }[mode];
+  const h = { roam:"拖动旋转，滚轮靠近。点画架去画画，点调色台去调色", view:"按 1 回到画室" }[mode] || "";
   $("a3Hint").textContent = h;
 }
 
@@ -1402,22 +1380,20 @@ function setStage(i){
   renderStages();
 }
 function renderStages(){
-  const ol = $("a3Stages");
-  ol.innerHTML = STAGES.map((s,i)=>`<li class="${i===state.stage?"cur":""} ${state.done.has(i)?"done":""}" data-i="${i}"><span class="n">${state.done.has(i)?"✓":i+1}</span>${s.t.split(" · ")[0]}</li>`).join("");
-  const s = STAGES[state.stage];
-  const acts = (s.actions||[]).map(([k,label])=>`<button class="action-btn" data-sact="${k}">${label}</button>`).join("");
-  const pre = s.preset ? `<div class="a3-preset">已为你换好：${TOOLS[s.preset.tool].name} · 大小 ${s.preset.size} · 稀释 ${s.preset.thin}%</div>` : "";
-  const sign = s.sign ? `<input id="a3SignName" class="a3-input" placeholder="你的签名" value="${state.signName||""}">` : "";
+  const s = STAGES[state.stage], n = STAGES.length;
+  const acts = (s.actions||[]).map(([k,label],i)=>`<button class="btn ${i===0?"btn-primary":""}" data-sact="${k}">${label}</button>`).join("");
+  const sign = s.sign ? `<input id="a3SignName" class="input a3-input" placeholder="你的签名" value="${state.signName||""}">` : "";
   $("a3StageCard").innerHTML = `
-    <div class="a3-stage-title">${state.stage+1}. ${s.t}<span>${s.en}</span></div>
-    <p>${s.d}</p>${pre}${sign}
+    <div class="a3-count">第 ${state.stage+1} 步，共 ${n} 步</div>
+    <div class="a3-prog"><i style="width:${(state.stage+1)/n*100}%"></i></div>
+    <div class="a3-stage-title">${s.t.split(" · ").filter(x=>!/^[A-Za-z- ]+$/.test(x)).join("，")}</div>
+    <p>${s.d}</p>${sign}
     <div class="a3-grid1">${acts}</div>
     <div class="a3-nav">
-      <button class="action-btn" data-nav="-1" ${state.stage===0?"disabled":""}>← 上一步</button>
-      <button class="action-btn" data-nav="1" ${state.stage===STAGES.length-1?"disabled":""}>下一步 →</button>
+      <button class="btn btn-ghost" data-nav="-1" ${state.stage===0?"disabled":""}>上一步</button>
+      <button class="btn btn-ghost" data-nav="1" ${state.stage===n-1?"disabled":""}>下一步</button>
     </div>`;
 }
-$("a3Stages").addEventListener("click", e=>{ const li=e.target.closest("li"); if(li) setStage(+li.dataset.i); });
 $("a3StageCard").addEventListener("click", e=>{
   const nav = e.target.closest("[data-nav]");
   if(nav){ markDone(state.stage); setStage(clamp(state.stage + +nav.dataset.nav, 0, STAGES.length-1)); return; }
@@ -1445,18 +1421,19 @@ function setReference(url){
     const ar = t.image.width/t.image.height, ph = refBoard.userData.photo;
     ph.scale.set(Math.min(1, ar/(0.29/0.22)), Math.min(1, (0.29/0.22)/ar), 1);
     refBoard.visible = true; markDone(1);
-    toast("🖼 参考图夹在画架右边了");
+    toast("参考图夹在画架右边了");
   });
 }
 
-/* ---------- 左侧控件 ---------- */
-$("a3Tools").innerHTML = Object.entries(TOOLS).map(([k,t])=>`<button class="brush-btn" data-tool="${k}" title="${t.tip}"><span class="icon">${t.icon}</span>${t.name}</button>`).join("");
+/* ---------- 底部工具条 ---------- */
+$("a3Tools").innerHTML = Object.entries(TOOLS).map(([k,t])=>`<button class="brush-btn" data-tool="${k}" title="${t.tip}">${ico({soft:"blend"}[k]||k)}<span>${t.name}</span></button>`).join("");
 $("a3Tools").addEventListener("click", e=>{ const b=e.target.closest("[data-tool]"); if(b) selectTool(b.dataset.tool); });
 $("a3Tubes").innerHTML = PIGMENTS.map((p,i)=>`<button class="a3-tube" data-pi="${i}" title="${p.name} ${p.en}"><i style="background:${p.hex}"></i>${p.name}</button>`).join("");
 $("a3Tubes").addEventListener("click", e=>{ const b=e.target.closest("[data-pi]"); if(b) squeeze(+b.dataset.pi); });
 $("a3Size").addEventListener("input", e=>{ brush.size=+e.target.value; $("a3SizeVal").textContent=e.target.value; });
 $("a3Thin").addEventListener("input", e=>{ brush.thin=e.target.value/100; $("a3ThinVal").textContent=e.target.value+"%"; });
-root.querySelector("#a3Side").addEventListener("click", e=>{
+root.querySelector("#a3Dock").addEventListener("click", e=>{
+  if(e.target.closest("[data-tool-btn]")) return selectTool("knife");
   const b = e.target.closest("[data-act]");
   if(b) ({wash:washBrush, wipe:wipeKnife, scrape:scrapePalette, undo, dry:doDry, save:savePng, new:newCanvas})[b.dataset.act]();
   const l = e.target.closest("[data-light]");
@@ -1531,7 +1508,7 @@ root.querySelector('#a3Modes [data-mode="roam"]').classList.add("active");
 $("a3Loading").style.display = "none";
 resume();
 if(pendingRef) setReference(pendingRef);
-setTimeout(()=>toast("欢迎来到你的画室 —— 从左边「作画流程」第 1 步开始，或者点画架走过去"), 400);
+if(pendingHang){ const u=pendingHang; pendingHang=null; setTimeout(()=>hangImage(u),600); }
 
 // 调试口：方便自动化测试
 window.__atelier3d = { scene, camera, setMode, squeeze, palPick, loads, brush, mixPaint, doGesso, state, setStage, selectTool,
@@ -1539,6 +1516,6 @@ window.__atelier3d = { scene, camera, setMode, squeeze, palPick, loads, brush, m
   palDab, colorCv, get mode(){return mode;}, viewSlot, hangOnWall, doVarnish, doDry, setLight,
   settle(){ tween.t=1; camera.position.copy(tween.toP); curTarget.copy(tween.toT); camera.lookAt(curTarget); tween.active=false; handT = mode==="paint"?1:0; while(autoQueue.length) runAuto(); for(let i=0;i<3;i++) tick(performance.now()); } };
 
-return { resume, setReference };
+return { resume, setReference, hangImage };
 }
 })();

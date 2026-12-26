@@ -3,795 +3,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>欧洲油画工坊 · Atelier</title>
-<style>
-  :root{
-    --bg:#2b2620;
-    --panel:#3a332a;
-    --panel-light:#4a4136;
-    --gold:#c9a227;
-    --gold-light:#e8c96a;
-    --cream:#f2e8d5;
-    --text:#e8dfd0;
-    --text-dim:#a89a85;
-    --accent:#8b3a2f;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{
-    font-family:"Georgia","Noto Serif SC","STSong","SimSun",serif;
-    background:var(--bg);
-    color:var(--text);
-    height:100vh;
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
-  }
-  header{
-    background:linear-gradient(180deg,#1e1a15,#2b2620);
-    border-bottom:2px solid var(--gold);
-    padding:10px 24px;
-    display:flex;
-    align-items:center;
-    gap:16px;
-    flex-shrink:0;
-  }
-  header h1{
-    font-size:22px;
-    color:var(--gold-light);
-    letter-spacing:2px;
-    font-weight:normal;
-  }
-  header .subtitle{
-    color:var(--text-dim);
-    font-size:13px;
-    font-style:italic;
-  }
-  header .tabs{margin-left:auto;display:flex;gap:8px;}
-  .tab-btn{
-    background:transparent;
-    border:1px solid var(--panel-light);
-    color:var(--text-dim);
-    padding:6px 16px;
-    cursor:pointer;
-    font-family:inherit;
-    font-size:14px;
-    border-radius:3px;
-    transition:all .2s;
-  }
-  .tab-btn:hover{border-color:var(--gold);color:var(--gold-light);}
-  .tab-btn.active{
-    background:var(--gold);
-    color:#1e1a15;
-    border-color:var(--gold);
-  }
-  main{flex:1;display:flex;overflow:hidden;}
-
-  /* ============ 画室 ============ */
-  #studio{display:flex;flex:1;overflow:hidden;}
-  #toolbar{
-    width:230px;
-    background:var(--panel);
-    border-right:1px solid #1e1a15;
-    padding:14px;
-    overflow-y:auto;
-    flex-shrink:0;
-  }
-  .tool-section{margin-bottom:18px;}
-  .tool-section h3{
-    font-size:12px;
-    color:var(--gold);
-    letter-spacing:1px;
-    margin-bottom:8px;
-    border-bottom:1px solid var(--panel-light);
-    padding-bottom:4px;
-  }
-  .brush-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-  .brush-btn{
-    background:var(--panel-light);
-    border:1px solid transparent;
-    color:var(--text);
-    padding:8px 4px;
-    cursor:pointer;
-    font-family:inherit;
-    font-size:12px;
-    border-radius:3px;
-    text-align:center;
-    transition:all .15s;
-  }
-  .brush-btn:hover{border-color:var(--gold);}
-  .brush-btn.active{background:var(--gold);color:#1e1a15;font-weight:bold;}
-  .brush-btn .icon{display:block;font-size:16px;margin-bottom:2px;}
-  label.slider-label{
-    display:flex;
-    justify-content:space-between;
-    font-size:12px;
-    color:var(--text-dim);
-    margin:8px 0 2px;
-  }
-  input[type=range]{
-    width:100%;
-    accent-color:var(--gold);
-  }
-  .palette{
-    display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:5px;
-  }
-  .swatch{
-    aspect-ratio:1;
-    border-radius:50%;
-    cursor:pointer;
-    border:2px solid rgba(0,0,0,.4);
-    transition:transform .1s;
-    position:relative;
-  }
-  .swatch:hover{transform:scale(1.15);}
-  .swatch.active{border-color:var(--gold-light);box-shadow:0 0 6px var(--gold);}
-  .swatch .tip{
-    display:none;
-    position:absolute;
-    bottom:calc(100% + 6px);
-    left:50%;
-    transform:translateX(-50%);
-    background:#1e1a15;
-    color:var(--cream);
-    font-size:11px;
-    padding:3px 8px;
-    border-radius:3px;
-    white-space:nowrap;
-    z-index:20;
-    border:1px solid var(--gold);
-  }
-  .swatch:hover .tip{display:block;}
-  #currentColorBox{
-    height:34px;
-    border-radius:4px;
-    border:2px solid var(--panel-light);
-    margin-top:8px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:11px;
-    text-shadow:0 1px 2px rgba(0,0,0,.8);
-    color:#fff;
-  }
-  input[type=color]{
-    width:100%;
-    height:28px;
-    border:none;
-    background:var(--panel-light);
-    cursor:pointer;
-    margin-top:6px;
-    border-radius:3px;
-  }
-  .action-btns{display:flex;flex-direction:column;gap:6px;}
-  .action-btn{
-    background:var(--panel-light);
-    border:1px solid var(--panel-light);
-    color:var(--text);
-    padding:8px;
-    cursor:pointer;
-    font-family:inherit;
-    font-size:13px;
-    border-radius:3px;
-  }
-  .action-btn:hover{border-color:var(--gold);color:var(--gold-light);}
-  .action-btn.danger:hover{border-color:var(--accent);color:#e0876f;}
-
-  #canvasArea{
-    flex:1;
-    display:flex;
-    background:
-      radial-gradient(ellipse at 50% 30%, #4a4136 0%, #2b2620 75%);
-    position:relative;
-    overflow:auto;
-    padding:24px;
-  }
-  #canvasArea.panning{cursor:grab;}
-  #canvasArea.panning:active{cursor:grabbing;}
-  #canvasArea.panning #paintCanvas{pointer-events:none;}
-  #easel{
-    margin:auto; /* 居中且溢出时四边都可滚动到 */
-    position:relative;
-    box-shadow:0 12px 40px rgba(0,0,0,.65);
-    border:14px solid #5c4327;
-    border-image:linear-gradient(135deg,#7a5c35,#4a341d,#8a683e,#3d2b17) 1;
-    background:#fff;
-  }
-  #paintCanvas{display:block;cursor:crosshair;touch-action:none;}
-  #hintBar{
-    position:absolute;
-    bottom:8px;
-    left:50%;
-    transform:translateX(-50%);
-    background:rgba(30,26,21,.85);
-    color:var(--text-dim);
-    font-size:12px;
-    padding:5px 14px;
-    border-radius:14px;
-    pointer-events:none;
-    white-space:nowrap;
-  }
-
-  /* ============ 学堂 ============ */
-  #academy{
-    display:none;
-    flex:1;
-    overflow-y:auto;
-    padding:30px 40px 60px;
-    scroll-behavior:smooth;
-  }
-  #academy.visible{display:block;}
-  #studio.hidden{display:none;}
-  .academy-inner{max-width:900px;margin:0 auto;}
-  .academy-nav{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-bottom:26px;
-    position:sticky;
-    top:0;
-    background:var(--bg);
-    padding:10px 0;
-    z-index:10;
-    border-bottom:1px solid var(--panel-light);
-  }
-  .academy-nav a{
-    color:var(--gold-light);
-    text-decoration:none;
-    font-size:13px;
-    padding:5px 12px;
-    border:1px solid var(--panel-light);
-    border-radius:14px;
-  }
-  .academy-nav a:hover{background:var(--panel-light);}
-  #academy h2{
-    color:var(--gold-light);
-    font-size:26px;
-    margin:36px 0 6px;
-    font-weight:normal;
-    letter-spacing:1px;
-  }
-  #academy h2 .en{font-size:14px;color:var(--text-dim);font-style:italic;margin-left:10px;}
-  #academy .rule{
-    height:2px;
-    background:linear-gradient(90deg,var(--gold),transparent);
-    margin-bottom:18px;
-  }
-  #academy h3{
-    color:var(--cream);
-    font-size:18px;
-    margin:22px 0 8px;
-    font-weight:normal;
-  }
-  #academy p{
-    line-height:1.9;
-    color:var(--text);
-    margin-bottom:10px;
-    font-size:15px;
-  }
-  #academy .dim{color:var(--text-dim);font-size:13px;font-style:italic;}
-  .step-card{
-    background:var(--panel);
-    border-left:3px solid var(--gold);
-    border-radius:0 6px 6px 0;
-    padding:16px 20px;
-    margin:14px 0;
-  }
-  .step-card .step-num{
-    display:inline-block;
-    background:var(--gold);
-    color:#1e1a15;
-    width:26px;height:26px;
-    border-radius:50%;
-    text-align:center;
-    line-height:26px;
-    font-weight:bold;
-    margin-right:10px;
-    font-size:14px;
-  }
-  .step-card h4{
-    display:inline;
-    color:var(--gold-light);
-    font-size:16px;
-    font-weight:normal;
-  }
-  .step-card p{margin-top:8px;}
-  .technique-card{
-    background:var(--panel);
-    border:1px solid var(--panel-light);
-    border-radius:6px;
-    padding:20px 24px;
-    margin:16px 0;
-  }
-  .technique-card h3{
-    margin-top:0 !important;
-    color:var(--gold-light) !important;
-    display:flex;
-    align-items:baseline;
-    gap:10px;
-  }
-  .technique-card .era{
-    font-size:12px;
-    color:var(--text-dim);
-    background:var(--panel-light);
-    padding:2px 10px;
-    border-radius:10px;
-  }
-  .technique-card ul{margin:8px 0 4px 22px;line-height:1.9;font-size:14px;}
-  .masters{
-    color:var(--gold);
-    font-size:13px;
-    margin-top:10px;
-  }
-  table.supply-table{
-    width:100%;
-    border-collapse:collapse;
-    margin:12px 0;
-    font-size:14px;
-  }
-  table.supply-table th,table.supply-table td{
-    border:1px solid var(--panel-light);
-    padding:8px 12px;
-    text-align:left;
-  }
-  table.supply-table th{background:var(--panel);color:var(--gold-light);font-weight:normal;}
-  table.supply-table td{color:var(--text);line-height:1.6;}
-  .tip-box{
-    background:rgba(139,58,47,.15);
-    border:1px solid var(--accent);
-    border-radius:6px;
-    padding:12px 18px;
-    margin:14px 0;
-    font-size:14px;
-    line-height:1.8;
-  }
-  .tip-box strong{color:#e0876f;}
-  .quote{
-    text-align:center;
-    font-style:italic;
-    color:var(--text-dim);
-    margin:30px 0;
-    font-size:15px;
-  }
-
-  /* ============ 拆解临摹 ============ */
-  #decompose{display:none;flex:1;overflow:hidden;}
-  #decompose.visible{display:flex;}
-  #decoSide{
-    width:270px;
-    background:var(--panel);
-    border-right:1px solid #1e1a15;
-    padding:14px;
-    overflow-y:auto;
-    flex-shrink:0;
-  }
-  #dropZone{
-    border:2px dashed var(--panel-light);
-    border-radius:6px;
-    padding:18px 10px;
-    text-align:center;
-    color:var(--text-dim);
-    font-size:13px;
-    cursor:pointer;
-    transition:all .2s;
-    line-height:1.8;
-  }
-  #dropZone:hover,#dropZone.dragover{border-color:var(--gold);color:var(--gold-light);}
-  .step-item{
-    display:flex;
-    gap:8px;
-    align-items:center;
-    background:var(--panel-light);
-    border:1px solid transparent;
-    border-radius:4px;
-    padding:6px;
-    cursor:pointer;
-    margin-bottom:6px;
-  }
-  .step-item:hover{border-color:var(--gold);}
-  .step-item.active{border-color:var(--gold);background:#5a5040;}
-  .step-item img{width:56px;height:42px;object-fit:cover;border-radius:2px;background:#222;flex-shrink:0;}
-  .step-item .si-name{font-size:13px;color:var(--text);}
-  .step-item .si-sub{font-size:11px;color:var(--text-dim);}
-  #decoMain{flex:1;display:flex;flex-direction:column;overflow:hidden;}
-  #decoViewerWrap{
-    flex:1;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow:auto;
-    padding:20px;
-    background:radial-gradient(ellipse at 50% 30%, #4a4136 0%, #2b2620 75%);
-  }
-  #decoViewer{
-    max-width:100%;
-    max-height:100%;
-    object-fit:contain;
-    box-shadow:0 10px 30px rgba(0,0,0,.6);
-    border:8px solid #5c4327;
-    display:none;
-  }
-  #decoEmpty{color:var(--text-dim);font-style:italic;text-align:center;line-height:2.2;font-size:15px;}
-  #decoBar{
-    background:var(--panel);
-    border-top:1px solid #1e1a15;
-    padding:12px 20px;
-    display:none;
-    gap:14px;
-    align-items:center;
-  }
-  #decoBar.visible{display:flex;}
-  #decoBar .desc{flex:1;font-size:13px;color:var(--text);line-height:1.6;}
-  #decoBar .desc b{color:var(--gold-light);}
-  .deco-palette{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-  .deco-palette .swatch{width:28px;height:28px;aspect-ratio:auto;border-radius:4px;}
-  #traceOverlay{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    opacity:.4;
-    display:none;
-  }
-
-  /* ============ AI 重演 ============ */
-  #replay{display:none;flex:1;overflow:hidden;}
-  #replay.visible{display:flex;}
-  #replaySide{
-    width:270px;
-    background:var(--panel);
-    border-right:1px solid #1e1a15;
-    padding:14px;
-    overflow-y:auto;
-    flex-shrink:0;
-  }
-  #replayDrop{
-    border:2px dashed var(--panel-light);
-    border-radius:6px;
-    padding:16px 10px;
-    text-align:center;
-    color:var(--text-dim);
-    font-size:13px;
-    cursor:pointer;
-    transition:all .2s;
-    line-height:1.8;
-  }
-  #replayDrop:hover,#replayDrop.dragover{border-color:var(--gold);color:var(--gold-light);}
-  #replayDrop img{max-width:100%;max-height:110px;border-radius:4px;display:block;margin:0 auto 6px;}
-  .replay-select{
-    width:100%;
-    background:var(--panel-light);
-    color:var(--text);
-    border:1px solid #1e1a15;
-    border-radius:4px;
-    padding:7px 8px;
-    font-family:inherit;
-    font-size:13px;
-    margin-bottom:8px;
-    cursor:pointer;
-  }
-  .replay-select:focus{outline:1px solid var(--gold);}
-  input.replay-select{cursor:text;box-sizing:border-box;}
-  #replayModelTag{font-size:13px;color:var(--gold-light);margin-bottom:8px;}
-  #replayKeyRemember{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim);margin:-2px 0 10px;cursor:pointer;}
-  #replayStages{list-style:none;}
-  #replayStages li{
-    font-size:12px;
-    color:var(--text-dim);
-    padding:4px 6px;
-    border-left:2px solid var(--panel-light);
-    margin-bottom:2px;
-    transition:all .2s;
-  }
-  #replayStages li.active{
-    color:var(--gold-light);
-    border-left-color:var(--gold);
-    background:rgba(201,162,39,.08);
-  }
-  #replayStages li.done{color:var(--text);border-left-color:#6a5c3a;}
-  #replayStatus{
-    font-size:12px;
-    color:var(--text-dim);
-    line-height:1.8;
-    min-height:3em;
-  }
-  #replayStatus b{color:var(--gold-light);}
-  #replayMain{flex:1;display:flex;flex-direction:column;overflow:hidden;}
-  #replayCanvasWrap{
-    flex:1;
-    position:relative;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
-    padding:20px;
-    background:radial-gradient(ellipse at 50% 30%, #4a4136 0%, #2b2620 75%);
-  }
-  #replayCanvas{
-    max-width:100%;
-    max-height:100%;
-    object-fit:contain;
-    box-shadow:0 10px 30px rgba(0,0,0,.6);
-    border:8px solid #5c4327;
-    background:#efe8da;
-    display:none;
-  }
-  #replayEmpty{color:var(--text-dim);font-style:italic;text-align:center;line-height:2.2;font-size:15px;}
-  #replayOrig{
-    position:absolute;
-    right:26px;
-    bottom:26px;
-    width:170px;
-    border:3px solid #5c4327;
-    border-radius:2px;
-    box-shadow:0 4px 14px rgba(0,0,0,.5);
-    display:none;
-    cursor:pointer;
-    opacity:.92;
-  }
-  #replayBar{
-    background:var(--panel);
-    border-top:1px solid #1e1a15;
-    padding:10px 20px;
-    display:flex;
-    gap:14px;
-    align-items:center;
-    min-height:52px;
-  }
-  #replayCaption{flex:1;font-size:13px;color:var(--text);line-height:1.5;}
-  #replayCaption b{color:var(--gold-light);}
-  .pulse-dot{
-    display:inline-block;width:8px;height:8px;border-radius:50%;
-    background:var(--gold);margin-right:6px;
-    animation:pulse 1.2s ease-in-out infinite;
-  }
-  @keyframes pulse{0%,100%{opacity:.25;}50%{opacity:1;}}
-  /* ============ 3D 画室 ============ */
-  #atelier3d{display:none;flex:1;overflow:hidden;}
-  #atelier3d.visible{display:flex;}
-  #a3Side{width:270px;background:var(--panel);border-right:1px solid #1e1a15;padding:14px;overflow-y:auto;flex-shrink:0;}
-  #a3Stages{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;margin-bottom:10px;}
-  #a3Stages li{font-size:12px;color:var(--text-dim);cursor:pointer;padding:3px 4px;border-radius:3px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;}
-  #a3Stages li:hover{color:var(--gold-light);background:rgba(201,162,39,.08);}
-  #a3Stages li .n{display:inline-flex;width:17px;height:17px;border-radius:50%;border:1px solid var(--panel-light);font-size:10px;align-items:center;justify-content:center;flex-shrink:0;}
-  #a3Stages li.done .n{background:#5d7a3c;border-color:#5d7a3c;color:#fff;}
-  #a3Stages li.cur{color:#1e1a15;background:var(--gold);}
-  #a3Stages li.cur .n{border-color:#1e1a15;}
-  #a3StageCard{background:rgba(0,0,0,.18);border:1px solid var(--panel-light);border-radius:4px;padding:10px;}
-  #a3StageCard p{font-size:12.5px;line-height:1.65;color:var(--text);margin:6px 0 8px;}
-  .a3-stage-title{color:var(--gold-light);font-size:14px;}
-  .a3-stage-title span{display:block;font-size:11px;color:var(--text-dim);font-style:italic;}
-  .a3-preset{font-size:11px;color:var(--gold);margin-bottom:8px;}
-  .a3-grid1{display:flex;flex-direction:column;gap:6px;}
-  .a3-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
-  .a3-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
-  .a3-nav .action-btn:disabled{opacity:.35;cursor:default;}
-  .a3-note{font-size:11px;color:var(--text-dim);margin-top:4px;}
-  .a3-input{width:100%;margin-bottom:6px;padding:6px 8px;background:var(--panel-light);border:1px solid var(--panel-light);color:var(--cream);font-family:inherit;border-radius:3px;}
-  #atelier3d .action-btn{font-size:12px;padding:7px 6px;}
-  #atelier3d .action-btn.active{border-color:var(--gold);color:var(--gold-light);}
-  #a3Tubes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
-  .a3-tube{display:flex;align-items:center;gap:4px;background:var(--panel-light);border:1px solid transparent;color:var(--text);font-family:inherit;font-size:11px;padding:4px;border-radius:3px;cursor:pointer;white-space:nowrap;overflow:hidden;}
-  .a3-tube:hover{border-color:var(--gold);}
-  .a3-tube i{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.5);}
-  #a3View{flex:1;position:relative;overflow:hidden;background:#1a1612;}
-  #a3Canvas{display:block;width:100%;height:100%;touch-action:none;}
-  #a3Modes{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5;}
-  #a3Modes button{background:rgba(30,26,21,.82);border:1px solid var(--panel-light);color:var(--text);padding:6px 14px;border-radius:16px;cursor:pointer;font-family:inherit;font-size:13px;backdrop-filter:blur(4px);}
-  #a3Modes button:hover{border-color:var(--gold);}
-  #a3Modes button.active{background:var(--gold);color:#1e1a15;border-color:var(--gold);}
-  #a3Modes kbd{font-family:inherit;font-size:10px;opacity:.6;margin-left:2px;}
-  #a3Load{position:absolute;right:14px;top:12px;display:flex;align-items:center;gap:10px;background:rgba(30,26,21,.82);border:1px solid var(--panel-light);border-radius:6px;padding:7px 12px;z-index:5;font-size:12px;min-width:200px;}
-  #a3LoadSw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex-shrink:0;box-shadow:inset 0 -3px 6px rgba(0,0,0,.3);}
-  #a3LoadSw.empty{border-style:dashed;}
-  #a3LoadBar{height:5px;background:#2a241d;border-radius:3px;margin-top:5px;overflow:hidden;}
-  #a3LoadBar i{display:block;height:100%;width:0;transition:width .15s;}
-  #a3Tip{position:absolute;display:none;pointer-events:none;background:#1e1a15;color:var(--cream);border:1px solid var(--gold);font-size:12px;padding:3px 9px;border-radius:3px;z-index:6;white-space:nowrap;}
-  #a3Hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(30,26,21,.82);color:var(--text-dim);font-size:12px;padding:5px 14px;border-radius:14px;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;}
-  #a3Toast{position:absolute;top:58px;left:50%;transform:translate(-50%,-6px);background:rgba(30,26,21,.92);border:1px solid var(--gold);color:var(--cream);font-size:13px;padding:7px 16px;border-radius:4px;opacity:0;transition:all .25s;pointer-events:none;z-index:6;}
-  #a3Toast.show{opacity:1;transform:translate(-50%,0);}
-  #a3Toast b{color:var(--gold-light);}
-  #a3Loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:15px;background:#1a1612;z-index:7;text-align:center;padding:30px;line-height:1.8;}
-</style>
+<title>欧洲油画工坊</title>
+<link rel="stylesheet" href="style.css">
+<script>try{ if(localStorage.getItem("atelier.theme")==="dark") document.documentElement.dataset.theme="dark"; }catch{}</script>
 </head>
 <body>
-
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-4.5 3.2 2.8L16.5 12l4 4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5Z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6v12M15 6v12"/></symbol><symbol id="i-skip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6v12l8.5-6ZM18 6v12"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4.5 11.5 9 16M5 11.5h9a5 5 0 0 1 0 10h-1.5"/></symbol><symbol id="i-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 4.5 11 13M11 13c-2.2-.6-4.3.6-4.8 2.6-.3 1.4-.9 2.5-2.2 3.4 2.6.9 6.6.7 7.9-1.8.8-1.6.4-3.2-.9-4.2Z"/></symbol><symbol id="i-flat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7M8 10h8v4H8zM8.5 14v6M12 14v6.5M15.500 14v6"/></symbol><symbol id="i-filbert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7M9 10h6v3H9zM9 13c-.8 3 .6 7.500 3 8 2.400-.5 3.800-5 3-8"/></symbol><symbol id="i-fan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8M12 11 5 19M12 11l-3.500 9.500M12 11v10M12 11l3.500 9.500M12 11l7 8"/></symbol><symbol id="i-knife" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 4.500 14 10M14 10l-1.500 1.500L5 20c-.8-3 1-8 5.500-10.500Z"/></symbol><symbol id="i-glaze" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c3.500 4 5.500 6.800 5.500 9.700a5.500 5.500 0 0 1-11 0C6.500 10.800 8.500 8 12 4Z"/></symbol><symbol id="i-blend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c2.500-2 5-2 8 0s5.500 2 8 0M4 15c2.500-2 5-2 8 0s5.500 2 8 0"/></symbol><symbol id="i-zoomin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></symbol><symbol id="i-zoomout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></symbol><symbol id="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.800"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-compare" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M12 3v18"/></symbol></svg>
 <header>
-  <h1>欧洲油画工坊</h1>
-  <span class="subtitle">Atelier — 在这里成为你自己的达·芬奇</span>
-  <div class="tabs">
-    <button class="tab-btn active" id="tabAtelier3d">🏛 3D 画室</button>
-    <button class="tab-btn" id="tabStudio">🎨 画室</button>
-    <button class="tab-btn" id="tabDecompose">🖼 拆解临摹</button>
-    <button class="tab-btn" id="tabReplay">🤖 AI 重演</button>
-    <button class="tab-btn" id="tabAcademy">📜 学堂</button>
+  <div class="brand">油画工坊</div>
+  <nav class="seg" id="mainNav" aria-label="主导航">
+    <button data-group="ai">AI 画师</button>
+    <button data-group="draw">亲手画</button>
+    <button data-group="learn">学堂</button>
+  </nav>
+  <div class="head-right">
+    <div class="subnav" data-for="draw"><button data-view="atelier3d">3D 画室</button><button data-view="studio">平面画布</button></div>
+    <div class="subnav" data-for="learn"><button data-view="academy">教程</button><button data-view="decompose">拆解一幅画</button></div>
+    <button class="round-btn" id="btnTheme" title="深色 / 浅色" aria-label="切换深色或浅色"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button class="round-btn" id="btnSettings" title="AI 画师设置" aria-label="AI 画师设置"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
   </div>
 </header>
 
 <main>
+  <!-- ==================== AI 画师 ==================== -->
+  <div id="replay" data-state="pick">
+    <section class="pt-pick">
+      <h1><span>给我一张图，</span><span>我把它<em>画成油画</em></span></h1>
+      <p class="lead">照片、名画都行。画师先看懂它，再从空白画布一笔一笔画给你看。</p>
+      <button id="ptDrop"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg><b>选一张图</b><span>也可以拖进来，或直接粘贴</span></button>
+      <input type="file" id="ptFile" accept="image/*" hidden>
+      <p class="or">或者从一幅名画开始</p>
+      <div id="ptSamples"></div>
+    </section>
+
+    <section class="pt-work">
+      <div id="ptStage">
+        <img id="ptPreview" alt="你选的图">
+        <div id="ptFrame"><canvas id="ptCanvas"></canvas><img id="ptOrig" alt="原图"><i class="cutline"></i></div>
+      </div>
+      <aside id="ptBook" aria-label="画师手记"><h2>画师手记</h2><div id="ptTitle"></div><div id="ptPalette"></div><ol id="ptNotes" aria-live="polite"></ol></aside>
+
+      <div class="bar bar-ready">
+        <button class="btn btn-ghost" data-pick>换一张</button>
+        <div class="bar-mid"><div id="ptHands" role="group" aria-label="画法"></div><span id="ptHandHint"></span></div>
+        <button class="btn btn-primary btn-lg" id="ptStart">开始作画</button>
+      </div>
+
+      <div class="bar bar-paint">
+        <div class="bar-mid left"><ol id="ptStages"></ol><p class="say"><b id="ptWho"></b><span id="ptText"></span><em id="ptWait"></em></p></div>
+        <button class="round-btn" id="ptPause" title="暂停" aria-label="暂停"><svg class="ico" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="round-btn" id="ptSpeed" title="速度" aria-label="速度">1×</button>
+        <button class="round-btn" id="ptSkip" title="直接看成品" aria-label="直接看成品"><svg class="ico" aria-hidden="true"><use href="#i-skip"/></svg></button>
+        <button class="round-btn" data-pick title="不画了" aria-label="不画了"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="bar bar-done">
+        <div class="bar-mid left"><b>画好了</b><span id="ptDoneInfo"></span></div>
+        <button class="btn btn-ghost" id="ptCompareBtn">对比原图</button>
+        <button class="btn btn-ghost" id="ptSide" title="灯压低，移动鼠标看颜料起伏">侧光</button>
+        <button class="btn btn-ghost" id="ptReplay">再看一遍</button>
+        <button class="btn btn-ghost" id="ptHang">挂进画室</button>
+        <button class="btn" data-pick>再画一幅</button>
+        <button class="btn btn-primary" id="ptSave">保存</button>
+      </div>
+    </section>
+
+    <div id="ptToast" class="toast" role="status"></div>
+
+    <dialog id="ptDialog" aria-labelledby="ptDlgTitle">
+      <button class="close-x" id="ptDlgX" aria-label="关闭"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h2 id="ptDlgTitle">设置</h2>
+      <label class="field">Anthropic API Key
+        <input class="input" type="password" id="ptKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="err" id="ptKeyErr" role="alert"></p>
+      <label class="check"><input type="checkbox" id="ptKeySave"> 在这台电脑上记住</label>
+      <p class="tiny">由 Claude Opus 5.6 读画、指挥，一幅约 0.1 到 0.3 美元，按你的 Key 计费。Key 和图片只发给 Anthropic。<a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">去申请 Key</a></p>
+      <div class="field">精细度
+        <div class="seg seg-fill"><button data-quality="sketch">速写</button><button data-quality="standard">标准</button><button data-quality="fine">精绘</button></div>
+        <span class="tiny" id="ptQHint"></span>
+      </div>
+      <div class="dlg-foot"><button class="btn" id="ptDlgSkip">不用 AI，先试试</button><button class="btn btn-primary" id="ptDlgOk">完成</button></div>
+    </dialog>
+  </div>
+
   <!-- ==================== 3D 画室（studio3d.js 渲染） ==================== -->
-  <div id="atelier3d" class="visible"></div>
+  <div id="atelier3d"></div>
 
-  <!-- ==================== 画室 ==================== -->
+  <!-- ==================== 平面画布 ==================== -->
   <div id="studio" class="hidden">
-    <div id="toolbar">
-      <div class="tool-section">
-        <h3>画 笔 · BRUSHES</h3>
-        <div class="brush-grid">
-          <button class="brush-btn active" data-brush="round"><span class="icon">🖌️</span>圆头笔</button>
-          <button class="brush-btn" data-brush="flat"><span class="icon">▬</span>平头笔</button>
-          <button class="brush-btn" data-brush="fan"><span class="icon">🪶</span>扇形笔</button>
-          <button class="brush-btn" data-brush="knife"><span class="icon">🔪</span>画刀厚涂</button>
-          <button class="brush-btn" data-brush="glaze"><span class="icon">💧</span>罩染薄涂</button>
-          <button class="brush-btn" data-brush="blend"><span class="icon">🌫️</span>调和笔</button>
-        </div>
-        <label class="slider-label"><span>笔刷大小</span><span id="sizeVal">18</span></label>
-        <input type="range" id="brushSize" min="2" max="80" value="18">
-        <label class="slider-label"><span>颜料浓度</span><span id="opacityVal">80%</span></label>
-        <input type="range" id="brushOpacity" min="5" max="100" value="80">
-      </div>
-
-      <div class="tool-section">
-        <h3>调色盘 · 大师颜料</h3>
-        <div class="palette" id="palette"></div>
-        <div id="currentColorBox">当前颜色</div>
-        <input type="color" id="customColor" value="#8b3a2f" title="自定义调色">
-      </div>
-
-      <div class="tool-section" id="traceSection" style="display:none;">
-        <h3>临 摹 · TRACE</h3>
-        <label class="slider-label"><span>参考图透明度</span><span id="traceVal">40%</span></label>
-        <input type="range" id="traceOpacity" min="0" max="100" value="40">
-        <div class="action-btns">
-          <button class="action-btn" id="btnTraceToggle">👁 显示 / 隐藏参考图</button>
-          <button class="action-btn danger" id="btnTraceRemove">✖ 移除参考图</button>
-        </div>
-      </div>
-
-      <div class="tool-section">
-        <h3>缩 放 · ZOOM</h3>
-        <label class="slider-label"><span>画布缩放</span><span id="zoomVal">100%</span></label>
-        <input type="range" id="zoomSlider" min="25" max="400" value="100">
-        <div class="brush-grid" style="margin-top:6px;">
-          <button class="action-btn" id="btnZoomOut">－ 缩小</button>
-          <button class="action-btn" id="btnZoomIn">＋ 放大</button>
-          <button class="action-btn" id="btnZoomFit" style="grid-column:1/-1;">⤢ 适应窗口 (100%)</button>
-        </div>
-        <p style="font-size:11px;line-height:1.7;color:var(--text-dim);margin-top:6px;">
-          Ctrl + 滚轮：以鼠标为中心缩放<br>
-          按住空格 + 拖动：平移画布
-        </p>
-      </div>
-
-      <div class="tool-section">
-        <h3>画 布 · CANVAS</h3>
-        <div class="action-btns">
-          <button class="action-btn" id="btnUndo">↩ 撤销一笔</button>
-          <button class="action-btn" id="btnTone">🟤 铺有色底（古典底色）</button>
-          <button class="action-btn" id="btnSave">💾 保存作品 (PNG)</button>
-          <button class="action-btn danger" id="btnClear">🗑 清空画布</button>
-        </div>
-      </div>
-
-      <div class="tool-section">
-        <h3>小白提示</h3>
-        <p style="font-size:12px;line-height:1.8;color:var(--text-dim);">
-          先点「铺有色底」，像伦勃朗一样从棕色底开始；<br>
-          用<b style="color:var(--gold-light)">圆头笔</b>低浓度起稿，<br>
-          用<b style="color:var(--gold-light)">平头笔</b>铺大色块，<br>
-          用<b style="color:var(--gold-light)">调和笔</b>柔化边缘（达·芬奇的晕涂法 sfumato），<br>
-          最后用<b style="color:var(--gold-light)">画刀</b>点高光。
-        </p>
-      </div>
-    </div>
-
     <div id="canvasArea">
       <div id="easel">
         <canvas id="paintCanvas" width="880" height="620"></canvas>
         <img id="traceOverlay" alt="">
       </div>
-      <div id="hintBar">🖱️ 拖动作画 · Ctrl+滚轮缩放 · 空格+拖动平移 · 调和笔可揉合颜色</div>
+    </div>
+    <div class="dock">
+      <div class="dock-tools"><button class="brush-btn active" data-brush="round"><svg class="ico" aria-hidden="true"><use href="#i-round"/></svg><span>圆头笔</span></button><button class="brush-btn" data-brush="flat"><svg class="ico" aria-hidden="true"><use href="#i-flat"/></svg><span>平头笔</span></button><button class="brush-btn" data-brush="fan"><svg class="ico" aria-hidden="true"><use href="#i-fan"/></svg><span>扇形笔</span></button><button class="brush-btn" data-brush="knife"><svg class="ico" aria-hidden="true"><use href="#i-knife"/></svg><span>画刀</span></button><button class="brush-btn" data-brush="glaze"><svg class="ico" aria-hidden="true"><use href="#i-glaze"/></svg><span>罩染</span></button><button class="brush-btn" data-brush="blend"><svg class="ico" aria-hidden="true"><use href="#i-blend"/></svg><span>调和笔</span></button></div>
+      <i class="sep"></i>
+      <details class="pop" id="colorPop">
+        <summary title="颜色" aria-label="颜色"><span id="currentColorBox"></span></summary>
+        <div class="pop-card"><h3>大师颜料</h3><div class="palette" id="palette"></div><label class="row">自己调一个<input type="color" id="customColor" value="#8b3a2f"></label></div>
+      </details>
+      <label class="dock-range">粗细 <output id="sizeVal">18</output><input type="range" id="brushSize" min="2" max="80" value="18"></label>
+      <i class="sep"></i>
+      <button class="round-btn" id="btnUndo" title="撤销 Ctrl+Z" aria-label="撤销"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg></button>
+      <details class="pop pop-right">
+        <summary class="round-btn" title="更多" aria-label="更多"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></summary>
+        <div class="pop-card">
+          <label class="dock-range wide">颜料浓度 <output id="opacityVal">80%</output><input type="range" id="brushOpacity" min="5" max="100" value="80"></label>
+          <label class="dock-range wide">画布缩放 <output id="zoomVal">100%</output><input type="range" id="zoomSlider" min="25" max="400" value="100"></label>
+          <div class="seg seg-fill"><button id="btnZoomOut">缩小</button><button id="btnZoomFit">100%</button><button id="btnZoomIn">放大</button></div>
+          <div id="traceSection" style="display:none">
+            <label class="dock-range wide">底图透明度 <output id="traceVal">40%</output><input type="range" id="traceOpacity" min="0" max="100" value="40"></label>
+            <div class="seg seg-fill"><button id="btnTraceToggle">显示 / 隐藏</button><button id="btnTraceRemove">移除底图</button></div>
+          </div>
+          <button class="menu-item" id="btnTone">铺一层有色底</button>
+          <button class="menu-item" id="btnSave">保存图片</button>
+          <button class="menu-item danger" id="btnClear">清空画布</button>
+          <p class="tiny">Ctrl + 滚轮缩放，按住空格拖动平移</p>
+        </div>
+      </details>
     </div>
   </div>
 
-  <!-- ==================== 拆解临摹 ==================== -->
+  <!-- ==================== 拆解一幅画 ==================== -->
   <div id="decompose">
-    <div id="decoSide">
-      <div class="tool-section">
-        <h3>上传画作 · UPLOAD</h3>
-        <div id="dropZone">📤 点击或拖入一张油画图片<br>
-          <span style="font-size:11px;">全程在你的浏览器里处理<br>不会上传到任何服务器</span>
-        </div>
-        <input type="file" id="fileInput" accept="image/*" style="display:none;">
-      </div>
-      <div class="tool-section" id="stepsSection" style="display:none;">
-        <h3>作画步骤 · STEPS</h3>
-        <div id="stepsList"></div>
-      </div>
-      <div class="tool-section" id="paletteSection" style="display:none;">
-        <h3>画中调色盘 · PALETTE</h3>
-        <p style="font-size:11px;color:var(--text-dim);">从画中提取的主色，按占比排序。<br>点击色块可直接设为画笔颜色。</p>
-        <div class="deco-palette" id="decoPalette"></div>
-        <div id="pigmentHint" style="font-size:12px;color:var(--gold-light);margin-top:8px;min-height:1.5em;"></div>
-      </div>
-    </div>
+    <input type="file" id="fileInput" accept="image/*" hidden>
     <div id="decoMain">
       <div id="decoViewerWrap">
-        <div id="decoEmpty">🖼<br>上传一张你喜欢的油画<br>我会把它拆解成可以照着画的七个步骤<br><span style="font-size:12px;">（名画、照片、你自己的习作都可以）</span></div>
+        <div id="decoEmpty"><h1>把一幅画<em>拆成七步</em></h1><p class="lead">照着画，就能临摹出来。图片只在你的电脑里处理。</p></div>
+        <button id="dropZone"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg><b>选一张图</b><span>也可以拖进来</span></button>
         <img id="decoViewer" alt="步骤图">
       </div>
+      <div id="stepsSection" style="display:none"><div id="stepsList"></div></div>
       <div id="decoBar">
-        <div class="desc" id="decoDesc"></div>
-        <button class="action-btn" id="btnTrace">🎨 垫入画室临摹</button>
-        <button class="action-btn" id="btnTrace3d">🏛 夹到 3D 画架旁</button>
-        <button class="action-btn" id="btnStepSave">💾 下载此图</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== AI 重演 ==================== -->
-  <div id="replay">
-    <div id="replaySide">
-      <div class="tool-section">
-        <h3>上传画作 · UPLOAD</h3>
-        <div id="replayDrop">📤 点击或拖入一张油画<br>
-          <span style="font-size:11px;">AI 会观察它，然后从空白画布<br>一笔一笔演示大师如何画出它</span>
-        </div>
-        <input type="file" id="replayFile" accept="image/*" style="display:none;">
-      </div>
-
-      <div class="tool-section">
-        <h3>执笔画师 · MODEL</h3>
-        <div id="replayModelTag">Claude Opus 5.5 · 思考强度 medium</div>
-        <input type="password" class="replay-select" id="replayKey" placeholder="粘贴你的 Anthropic API Key（sk-ant-…）" autocomplete="off" spellcheck="false">
-        <label id="replayKeyRemember"><input type="checkbox" id="replayKeySave"> 在本浏览器记住 Key</label>
-        <select class="replay-select" id="replayDetail">
-          <option value="fast">快速 · 约 130 笔</option>
-          <option value="standard" selected>标准 · 约 280 笔</option>
-          <option value="fine">精细 · 约 500 笔</option>
-        </select>
-        <div class="action-btns">
-          <button class="action-btn" id="btnReplayStart" disabled>🖌 开始重演</button>
-          <button class="action-btn danger" id="btnReplayStop" style="display:none;">⏹ 停止</button>
-        </div>
-        <p style="font-size:11px;line-height:1.7;color:var(--text-dim);margin-top:8px;">
-          网页直接调用 Anthropic API，按你的 Key 计费。<br>Key 只发往 api.anthropic.com；不勾选「记住」则关掉页面即忘。<br>
-          申请 Key：<a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color:var(--gold-light);">platform.claude.com</a>
-        </p>
-      </div>
-
-      <div class="tool-section" id="replayStageSection" style="display:none;">
-        <h3>作画进程 · STAGES</h3>
-        <ul id="replayStages"></ul>
-      </div>
-
-      <div class="tool-section">
-        <h3>状态 · STATUS</h3>
-        <div id="replayStatus">待命。上传一张画开始。</div>
-      </div>
-
-      <div class="tool-section" id="replayCtrlSection" style="display:none;">
-        <h3>放映 · PLAYBACK</h3>
-        <label class="slider-label"><span>重演速度</span><span id="replaySpeedVal">×1</span></label>
-        <input type="range" id="replaySpeed" min="1" max="16" value="2">
-        <div class="action-btns">
-          <button class="action-btn" id="btnReplayAgain" disabled>🔁 重新放映</button>
-          <button class="action-btn" id="btnReplaySave" disabled>💾 保存画面 (PNG)</button>
-          <button class="action-btn" id="btnReplayTrace" disabled>🎨 垫入画室临摹</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="replayMain">
-      <div id="replayCanvasWrap">
-        <div id="replayEmpty">🤖<br>上传一张油画，选择一位 AI 画师<br>看它从有色底开始，一笔一笔重现整幅画<br><span style="font-size:12px;">（模型边思考边落笔，笔触实时流回画布）</span></div>
-        <canvas id="replayCanvas"></canvas>
-        <img id="replayOrig" title="点击隐藏/显示原作对照" alt="原作">
-      </div>
-      <div id="replayBar">
-        <div id="replayCaption">填好 API Key，再上传画作。</div>
+        <div class="desc"><div id="decoDesc"></div><div id="paletteSection" style="display:none"><div class="deco-palette" id="decoPalette"></div><span id="pigmentHint"></span></div></div>
+        <button class="btn btn-ghost" id="btnDecoAgain">换一张</button>
+        <button class="btn btn-ghost" id="btnStepSave">下载</button>
+        <button class="btn" id="btnTrace3d">夹到 3D 画架旁</button>
+        <button class="btn btn-primary" id="btnTrace">垫着临摹</button>
       </div>
     </div>
   </div>
@@ -800,12 +151,12 @@
   <div id="academy">
     <div class="academy-inner">
       <div class="academy-nav">
-        <a href="#sec-intro">🏛 油画是什么</a>
-        <a href="#sec-supplies">🧰 装备清单</a>
-        <a href="#sec-steps">👣 七步作画法</a>
-        <a href="#sec-techniques">🎭 技法百科</a>
-        <a href="#sec-color">🌈 调色入门</a>
-        <a href="#sec-davinci">🧠 达·芬奇之路</a>
+        <a href="#sec-intro">油画是什么</a>
+        <a href="#sec-supplies">装备清单</a>
+        <a href="#sec-steps">七步作画法</a>
+        <a href="#sec-techniques">技法百科</a>
+        <a href="#sec-color">调色入门</a>
+        <a href="#sec-davinci">达·芬奇之路</a>
       </div>
 
       <h2 id="sec-intro">油画是什么<span class="en">A Brief History</span></h2>
@@ -989,7 +340,6 @@ MASTER_COLORS.forEach(([name,hex])=>{
 const colorBox = document.getElementById("currentColorBox");
 function updateColorBox(){
   colorBox.style.background = currentColor;
-  colorBox.textContent = currentColor;
 }
 updateColorBox();
 document.getElementById("customColor").addEventListener("input",e=>{
@@ -1029,9 +379,9 @@ let bristles = [];
 const undoStack = [];
 const UNDO_LIMIT = 25;
 
-document.querySelectorAll(".brush-btn").forEach(btn=>{
+document.querySelectorAll("#studio .brush-btn").forEach(btn=>{
   btn.addEventListener("click",()=>{
-    document.querySelectorAll(".brush-btn").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll("#studio .brush-btn").forEach(b=>b.classList.remove("active"));
     btn.classList.add("active");
     brushType = btn.dataset.brush;
   });
@@ -1264,6 +614,10 @@ document.getElementById("btnSave").addEventListener("click",()=>{
 });
 
 /* ==================== 缩放与平移 ==================== */
+document.addEventListener("keydown",e=>{
+  if(studio.classList.contains("hidden") || !(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=="z") return;
+  e.preventDefault(); document.getElementById("btnUndo").click();
+});
 const canvasArea = document.getElementById("canvasArea");
 const zoomSlider = document.getElementById("zoomSlider");
 const zoomVal = document.getElementById("zoomVal");
@@ -1336,31 +690,33 @@ const studio = document.getElementById("studio");
 const academy = document.getElementById("academy");
 const decompose = document.getElementById("decompose");
 const replayView = document.getElementById("replay");
-const tabStudio = document.getElementById("tabStudio");
-const tabAcademy = document.getElementById("tabAcademy");
-const tabDecompose = document.getElementById("tabDecompose");
-const tabReplay = document.getElementById("tabReplay");
 const atelier3d = document.getElementById("atelier3d");
-const tabAtelier3d = document.getElementById("tabAtelier3d");
+const VIEWS = { replay:"ai", atelier3d:"draw", studio:"draw", academy:"learn", decompose:"learn" };
+const lastOf = { ai:"replay", draw:"atelier3d", learn:"academy" };
 function showView(name){
+  const group = VIEWS[name]; lastOf[group] = name;
+  replayView.classList.toggle("visible", name==="replay");
   atelier3d.classList.toggle("visible", name==="atelier3d");
-  tabAtelier3d.classList.toggle("active", name==="atelier3d");
-  if(name==="atelier3d") window.__atelier3dShow && window.__atelier3dShow();
-  else window.__atelier3dHide && window.__atelier3dHide();
   studio.classList.toggle("hidden", name!=="studio");
   academy.classList.toggle("visible", name==="academy");
   decompose.classList.toggle("visible", name==="decompose");
-  replayView.classList.toggle("visible", name==="replay");
-  tabStudio.classList.toggle("active", name==="studio");
-  tabAcademy.classList.toggle("active", name==="academy");
-  tabDecompose.classList.toggle("active", name==="decompose");
-  tabReplay.classList.toggle("active", name==="replay");
+  if(name==="atelier3d") window.__atelier3dShow && window.__atelier3dShow();
+  else window.__atelier3dHide && window.__atelier3dHide();
+  document.querySelectorAll("#mainNav button").forEach(b=>b.classList.toggle("active", b.dataset.group===group));
+  document.querySelectorAll(".subnav").forEach(n=>n.classList.toggle("on", n.dataset.for===group));
+  document.querySelectorAll(".subnav button").forEach(b=>b.classList.toggle("active", b.dataset.view===name));
+  document.getElementById("btnSettings").hidden = group!=="ai";
 }
-tabStudio.addEventListener("click",()=>showView("studio"));
-tabAtelier3d.addEventListener("click",()=>showView("atelier3d"));
-tabAcademy.addEventListener("click",()=>showView("academy"));
-tabDecompose.addEventListener("click",()=>showView("decompose"));
-tabReplay.addEventListener("click",()=>showView("replay"));
+window.showView = showView;
+document.querySelectorAll("#mainNav button").forEach(b=>b.addEventListener("click",()=>showView(lastOf[b.dataset.group])));
+document.querySelectorAll(".subnav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.getElementById("btnTheme").addEventListener("click",()=>{
+  const dark = document.documentElement.dataset.theme!=="dark";
+  if(dark) document.documentElement.dataset.theme="dark"; else delete document.documentElement.dataset.theme;
+  try{ localStorage.setItem("atelier.theme", dark?"dark":"light"); }catch{}
+});
+// 弹出小面板：点外面就收起
+document.addEventListener("pointerdown",e=>document.querySelectorAll("details.pop[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }));
 
 /* ==================== 拆解临摹引擎 ==================== */
 const fileInput = document.getElementById("fileInput");
@@ -1374,6 +730,7 @@ let decoSteps = [];
 let decoActive = -1;
 
 dropZone.addEventListener("click",()=>fileInput.click());
+document.getElementById("btnDecoAgain").addEventListener("click",()=>fileInput.click());
 dropZone.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("dragover");});
 dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("dragover"));
 dropZone.addEventListener("drop",e=>{
@@ -1381,7 +738,7 @@ dropZone.addEventListener("drop",e=>{
   const f = e.dataTransfer.files[0];
   if(f) loadPainting(f);
 });
-fileInput.addEventListener("change",e=>{ if(e.target.files[0]) loadPainting(e.target.files[0]); });
+fileInput.addEventListener("change",e=>{ if(e.target.files[0]) loadPainting(e.target.files[0]); e.target.value=""; });
 
 function loadPainting(file){
   const img = new Image();
@@ -1390,10 +747,11 @@ function loadPainting(file){
     decoEmpty.style.display = "block";
     decoViewer.style.display = "none";
     decoBar.classList.remove("visible");
-    decoEmpty.innerHTML = "🎨<br>正在拆解画作，请稍候…";
+    dropZone.style.display = "none";
+    decoEmpty.innerHTML = "<p class='lead'>正在拆解…</p>";
     setTimeout(()=>decomposePainting(img), 40); // 让"稍候"文字先渲染出来
   };
-  img.onerror = ()=>{ decoEmpty.innerHTML = "⚠️<br>这张图片读取失败，换一张试试"; };
+  img.onerror = ()=>{ decoEmpty.innerHTML = "<p class='lead'>这张图片打不开，换一张试试</p>"; dropZone.style.display = ""; };
   img.src = URL.createObjectURL(file);
 }
 
@@ -1593,10 +951,9 @@ function decomposePainting(img){
     el.addEventListener("click",()=>selectStep(i));
     stepsList.appendChild(el);
   });
-  document.getElementById("stepsSection").style.display = "block";
+  document.getElementById("stepsSection").style.display = "";
   buildDecoPalette(src);
   selectStep(0);
-  dropZone.innerHTML = "📤 换一张画重新拆解<br><span style='font-size:11px;'>全程在你的浏览器里处理</span>";
 }
 
 function selectStep(i){
@@ -1633,7 +990,7 @@ function buildDecoPalette(src){
     });
     wrap.appendChild(sw);
   });
-  document.getElementById("paletteSection").style.display = "block";
+  document.getElementById("paletteSection").style.display = "";
 }
 
 /* ---------- 垫图临摹 ---------- */
@@ -1671,579 +1028,13 @@ document.getElementById("btnTraceRemove").addEventListener("click",()=>{
   traceSection.style.display = "none";
 });
 
-/* ==================== AI 重演引擎 ==================== */
-(function(){
-  const MODEL       = "claude-opus-5-5";
-  const MODEL_LABEL = "Opus 5.5";
-  const SDK_URL     = "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.135.0/+esm";
-  const KEY_STORE   = "atelier.anthropicKey";
-  const DETAIL = { fast:130, standard:280, fine:500 };
-  const drop      = document.getElementById("replayDrop");
-  const fileIn    = document.getElementById("replayFile");
-  const keyIn     = document.getElementById("replayKey");
-  const keySave   = document.getElementById("replayKeySave");
-  const selDetail = document.getElementById("replayDetail");
-  const btnStart  = document.getElementById("btnReplayStart");
-  const btnStop   = document.getElementById("btnReplayStop");
-  const btnAgain  = document.getElementById("btnReplayAgain");
-  const btnSave   = document.getElementById("btnReplaySave");
-  const btnRTrace = document.getElementById("btnReplayTrace");
-  const speedIn   = document.getElementById("replaySpeed");
-  const speedVal  = document.getElementById("replaySpeedVal");
-  const stagesUl  = document.getElementById("replayStages");
-  const stageSec  = document.getElementById("replayStageSection");
-  const ctrlSec   = document.getElementById("replayCtrlSection");
-  const statusBox = document.getElementById("replayStatus");
-  const caption   = document.getElementById("replayCaption");
-  const rEmpty    = document.getElementById("replayEmpty");
-  const rCanvas   = document.getElementById("replayCanvas");
-  const rOrig     = document.getElementById("replayOrig");
-  const rctx      = rCanvas.getContext("2d");
-
-  let srcData = null;          // {dataURL, w, h}
-  let srcPix = null;           // 原图像素缓存，用于色彩保真采样
-  let stageNo = 0;             // 当前作画阶段序号（决定色彩保真度）
-  let abortCtl = null;
-  let running = false;         // 正在接收 SSE
-  let allEvents = [];          // 完整事件流（stage / s），用于重新放映
-  let metaEvt = null;
-  let queue = [];              // 待画事件队列
-  let cur = null;              // 当前正在动画的笔触
-  let rafId = 0, lastTs = 0;
-  let paintedStrokes = 0, totalStrokes = 0;
-  let modelLabel = "";
-  let t0 = 0;
-
-  /* ---------- API Key：默认只存在内存，勾选后才写进 localStorage ---------- */
-  try{
-    const saved = localStorage.getItem(KEY_STORE);
-    if(saved){ keyIn.value = saved; keySave.checked = true; }
-  }catch{}
-  function persistKey(){
-    try{
-      if(keySave.checked && keyIn.value.trim()) localStorage.setItem(KEY_STORE, keyIn.value.trim());
-      else localStorage.removeItem(KEY_STORE);
-    }catch{}
-  }
-  keyIn.addEventListener("change", persistKey);
-  keySave.addEventListener("change", persistKey);
-
-  /* ---------- Anthropic SDK：首次用到时从 CDN 动态载入 ---------- */
-  let sdkPromise = null;
-  function loadSDK(){
-    if(!sdkPromise) sdkPromise = import(SDK_URL).then(m=>m.default).catch(err=>{ sdkPromise = null; throw err; });
-    return sdkPromise;
-  }
-
-  function buildPrompt(W, H, nStrokes){
-    return `You are a classical European oil painting master demonstrating, stroke by stroke, how the attached painting would be painted from a blank canvas, following the traditional atelier "seven step" method.
-
-Look carefully at the attached image first. Then output ONLY a stroke script in NDJSON format (one JSON object per line, no markdown fences, no commentary, no blank lines). The canvas coordinate system is ${W} wide and ${H} tall (x: 0..${W}, y: 0..${H}), matching the image exactly.
-
-Line types:
-1. First line (metadata):
-{"t":"meta","bg":"#RRGGBB","title":"畫作標題(中文)"}
-   bg = the toned-ground color (a muted earth tone that suits this painting, e.g. warm umber/ochre).
-2. Stage announcement (before each group of strokes), in this exact order with these names:
-{"t":"stage","name":"① 铺有色底","note":"一句话说明这阶段在做什么(中文)"}
-   Stages: ① 铺有色底 → ② 起形 → ③ 单色底层画 → ④ 铺大色块 → ⑤ 塑造 → ⑥ 细节与高光 → ⑦ 罩染统一
-3. Stroke:
-{"t":"s","b":"flat","c":"#RRGGBB","s":40,"o":0.55,"p":[[x,y],[x,y],...]}
-   b = brush type (a full Renaissance atelier kit):
-     "wash"    huge thin soft-edged washes — toned ground, sky, background only
-     "round"   soft round sable — contour lines, small forms, final details
-     "flat"    flat bristle brush — blocking in planes of color
-     "fan"     fan brush — foliage, hair strands, scattered texture
-     "knife"   palette knife impasto — thick FINAL highlights only, sparingly
-     "glaze"   transparent glaze — deepening shadows, unifying color regions
-     "sfumato" Leonardo's smoky blending — flesh transitions, soft edges between light and shadow; use generously on figures and faces
-     "scumble" dry-brush broken texture — rocks, fabric, clouds, mist
-     "blend"   blender — softening an already-painted edge
-   c = paint color hex, s = brush size in canvas px (80-160 wash only; 25-60 blocking; 10-25 modeling; 3-10 details), o = opacity 0.05-1, p = path polyline of 2-12 points, gently curved and natural.
-4. Last line: {"t":"end"}
-
-Painting rules — follow them like a real Renaissance master:
-- Total strokes: about ${nStrokes} (within ±15%). Budget roughly: stage① 4-8 wash strokes covering all, ② ~10% thin round lines, ③ ~15% flat/round monochrome + a few sfumato, ④ ~25% flat blocks, ⑤ ~25% modeling with flat/round/sfumato/scumble, ⑥ ~20% small round + a few knife highlights, ⑦ 3-6 large glaze strokes.
-- STROKES FOLLOW THE FORM: curve each path along anatomy, drapery folds, and contours of what you are painting. Short overlapping strokes (each path spanning less than 1/3 of the canvas) build form; NEVER drag one long wide band across a whole figure.
-- Build flesh in soft layers: warm halftones at o≈0.45-0.65, then sfumato strokes across every light-shadow boundary, tiny bright highlights last.
-- Prefer opacity 0.4-0.7 during block-in and modeling so layers blend optically; reserve o>0.85 for stage ⑥ highlights only.
-- Work large → small, dark → light, thin → thick (fat over lean). Background before foreground.
-- Each stroke's color must match the LOCAL color of the original painting at that stroke's location; stage ② uses thin dark burnt umber (#3a2a1a-ish) lines; stage ③ is monochrome browns establishing values.
-- COVER THE WHOLE CANVAS: by the end of stage ④ every region (background included) must be painted over — no bare ground showing anywhere. Then refine on top.
-- Coordinates are integers. Keep every JSON object on a single line. Output nothing except NDJSON lines.`;
-  }
-
-  function apiErrorText(Anthropic, err){
-    if(err instanceof Anthropic.AuthenticationError) return "API Key 无效或已失效，请检查后重填。";
-    if(err instanceof Anthropic.PermissionDeniedError) return "这个 Key 没有调用该模型的权限。";
-    if(err instanceof Anthropic.RateLimitError) return "请求太频繁或额度已用完（429），稍后再试。";
-    if(err instanceof Anthropic.BadRequestError) return `请求被拒（400）：${err.message}`;
-    if(err instanceof Anthropic.APIConnectionError) return `连不上 api.anthropic.com：${err.message}`;
-    if(err instanceof Anthropic.APIError) return `API 错误 ${err.status??""}：${err.message}`;
-    return err.message || String(err);
-  }
-
-  function speedFactor(){ return speedIn.value/2; }
-  speedIn.addEventListener("input",()=>{ speedVal.textContent = "×"+speedFactor(); });
-  speedVal.textContent = "×"+speedFactor();
-
-  function setStatus(html){ statusBox.innerHTML = html; }
-  function setCaption(html){ caption.innerHTML = html; }
-
-  /* ---------- 上传 ---------- */
-  drop.addEventListener("click",()=>fileIn.click());
-  drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("dragover");});
-  drop.addEventListener("dragleave",()=>drop.classList.remove("dragover"));
-  drop.addEventListener("drop",e=>{
-    e.preventDefault();drop.classList.remove("dragover");
-    if(e.dataTransfer.files[0]) loadReplayImage(e.dataTransfer.files[0]);
-  });
-  fileIn.addEventListener("change",e=>{ if(e.target.files[0]) loadReplayImage(e.target.files[0]); });
-
-  function loadReplayImage(file){
-    const img = new Image();
-    img.onload = ()=>{
-      URL.revokeObjectURL(img.src);
-      const MAX = 1000;
-      const sc = Math.min(1, MAX/Math.max(img.width,img.height));
-      const w = Math.max(1,Math.round(img.width*sc)), h = Math.max(1,Math.round(img.height*sc));
-      const c = makeCanvas(w,h);
-      c.getContext("2d").drawImage(img,0,0,w,h);
-      srcData = { dataURL:c.toDataURL("image/jpeg",0.9), w, h };
-      // 缓存原图像素：落笔时按位置采样真实色彩（色彩保真）
-      srcPix = { d: c.getContext("2d").getImageData(0,0,w,h).data, w, h };
-      drop.innerHTML = "";
-      const thumb = new Image();
-      thumb.src = srcData.dataURL;
-      drop.appendChild(thumb);
-      const p = document.createElement("div");
-      p.textContent = "已就绪，点击可更换";
-      p.style.fontSize = "11px";
-      drop.appendChild(p);
-      rOrig.src = srcData.dataURL;
-      btnStart.disabled = false;
-      setStatus(`画作已载入（${w}×${h}）。<br>选好精细度后点「开始重演」。`);
-      setCaption("准备好了。AI 将观察这幅画，然后从有色底开始逐笔重现它。");
-    };
-    img.onerror = ()=>{ setStatus("⚠️ 这张图片读取失败，换一张试试。"); };
-    img.src = URL.createObjectURL(file);
-  }
-
-  /* ---------- 画布初始化与纹理 ---------- */
-  function initCanvas(bg){
-    rCanvas.width = srcData.w; rCanvas.height = srcData.h;
-    rCanvas.style.display = "block";
-    rEmpty.style.display = "none";
-    rOrig.style.display = "block";
-    rctx.fillStyle = bg || "#efe8da";
-    rctx.fillRect(0,0,rCanvas.width,rCanvas.height);
-    // 亚麻画布织纹（轻微，避免透出网格感）
-    rctx.save();
-    rctx.globalAlpha = 0.022;
-    for(let y=0;y<rCanvas.height;y+=4){
-      rctx.fillStyle = (y/4)%2 ? "#000" : "#fff";
-      rctx.fillRect(0,y,rCanvas.width,1);
-    }
-    rctx.restore();
-  }
-
-  rOrig.addEventListener("click",()=>{ rOrig.style.opacity = rOrig.style.opacity==="0.15" ? "0.92" : "0.15"; });
-
-  /* ---------- 笔触渲染（文艺复兴笔刷组）---------- */
-  function prepStroke(s){
-    const size = Math.max(2, Math.min(220, +s.s || 12));
-    const opRaw = +s.o;
-    const op = Math.max(0.03, Math.min(1, isFinite(opRaw) ? opRaw : 0.85));
-    const rgb = hexToRgb(s.c || "#4e3320");
-    const KNOWN = ["round","flat","fan","knife","glaze","blend","sfumato","scumble","wash"];
-    const b = KNOWN.includes(s.b) ? s.b : "round";
-    const pts = (s.p||[]).map(p=>[+p[0],+p[1]]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
-    if(pts.length===0) pts.push([0,0]);
-    if(pts.length===1) pts.push([pts[0][0]+size*0.4, pts[0][1]+size*0.4]);
-    const cum=[0];
-    for(let i=1;i<pts.length;i++){
-      cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
-    }
-    // 笔毛：每根有自己的偏移、摆动相位，沿路径连续描绘（消除拼接网格感）
-    let bristles=[];
-    if(b==="round"||b==="flat"||b==="fan"||b==="scumble"){
-      const n = b==="fan"     ? Math.max(9, Math.round(size/2.5))
-              : b==="scumble" ? Math.max(10, Math.round(size/2))
-              : b==="flat"    ? Math.max(8, Math.round(size/2.2))
-              :                 Math.max(7, Math.round(size/2.8));
-      // 整笔共享摆动相位，笔毛间只有微小相差（避免摩尔纹）
-      const strokePh = Math.random()*6.28;
-      const strokeF  = 0.03+Math.random()*0.03;
-      for(let i=0;i<n;i++){
-        const t = n===1?0:(i/(n-1))*2-1;                 // -1..1 横截面位置
-        const gauss = Math.exp(-t*t*2);                  // 中间实、边缘虚
-        bristles.push({
-          off: t*(size/2)*(b==="fan"?1.5:b==="scumble"?1.2:1) + (Math.random()-0.5)*size*0.08,
-          w:  b==="fan"     ? (0.7+Math.random()*1.1)
-             : b==="scumble" ? (0.8+Math.random()*1.4)
-             : b==="flat"    ? size/n*2.2
-             : (size/n)*2.4*gauss + 0.5,
-          a:  b==="fan"     ? op*(0.18+Math.random()*0.3)
-             : b==="scumble" ? op*(0.15+Math.random()*0.22)
-             : b==="flat"    ? op*(0.4+0.35*gauss)*(0.8+Math.random()*0.2)
-             : op*(0.3+0.55*gauss),
-          col: jitterColor(rgb, b==="fan"||b==="scumble"?16:8),
-          wob: size*0.02,                                // 摆动幅度（小）
-          f:   strokeF,
-          ph:  strokePh + i*0.15,
-          dash: b==="scumble" ? 0.4 : b==="fan" ? 0.15 : 0,  // 断笔概率（干扫肌理）
-          lx: undefined, ly: undefined,
-        });
-      }
-    }
-    // 色彩保真度：铺底/起形保留模型的古典底色，单色底层轻度校正，之后阶段高度贴合原图
-    const stg = s._stg;
-    const fid = stg===undefined ? 0.7 : stg<=2 ? 0 : stg===3 ? 0.35 : 0.85;
-    return { b, rgb, size, op, pts, cum, len: cum[cum.length-1]||1, dist:0, bristles, fid,
-             lx: undefined, ly: undefined, rlx: undefined, rly: undefined };
-  }
-
-  function sampleSrc(x,y){
-    if(!srcPix) return null;
-    const xi = Math.max(0, Math.min(srcPix.w-1, x|0));
-    const yi = Math.max(0, Math.min(srcPix.h-1, y|0));
-    const i = (yi*srcPix.w + xi)*4;
-    return [srcPix.d[i], srcPix.d[i+1], srcPix.d[i+2]];
-  }
-  // 模型给的颜色 × 原图对应位置的真实颜色，按阶段保真度混合
-  function colAt(st, base, x, y){
-    if(st.fid<=0) return base;
-    const s = sampleSrc(x,y);
-    return s ? mixRgb(base, s, st.fid) : base;
-  }
-
-  function pointAt(st, d){
-    const {pts,cum} = st;
-    if(d<=0) return pts[0];
-    if(d>=st.len) return pts[pts.length-1];
-    let i=1;
-    while(cum[i]<d) i++;
-    const t=(d-cum[i-1])/((cum[i]-cum[i-1])||1);
-    return [pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t];
-  }
-
-  function softLine(st, x0,y0,x1,y1, width, alpha, blur){
-    const col = rgbStr(colAt(st, st.rgb, x1, y1), 1);
-    rctx.globalAlpha = alpha;
-    rctx.strokeStyle = col;
-    rctx.lineWidth = width;
-    if(blur){ rctx.shadowColor = col; rctx.shadowBlur = blur; }
-    else rctx.shadowBlur = 0;
-    rctx.beginPath();
-    rctx.moveTo(st.lx!==undefined?st.lx:x0, st.ly!==undefined?st.ly:y0);
-    rctx.lineTo(x1,y1);
-    rctx.stroke();
-  }
-
-  function drawSeg(st, x0,y0,x1,y1){
-    const dx=x1-x0, dy=y1-y0, dd=Math.hypot(dx,dy)||1;
-    const nx=-dy/dd, ny=dx/dd;
-    rctx.save();
-    rctx.lineCap = "round";
-    rctx.lineJoin = "round";
-    const b = st.b;
-    if(b==="knife"){
-      const kcol = colAt(st, st.rgb, x1, y1);
-      rctx.globalAlpha = Math.min(1, st.op*1.05);
-      rctx.strokeStyle = rgbStr(kcol,1);
-      rctx.lineWidth = st.size;
-      rctx.beginPath();
-      rctx.moveTo(st.lx!==undefined?st.lx:x0, st.ly!==undefined?st.ly:y0);
-      rctx.lineTo(x1,y1); rctx.stroke();
-      // 刀痕亮脊
-      const lite = kcol.map(v=>Math.min(255,v+30));
-      rctx.globalAlpha = st.op*0.4;
-      rctx.strokeStyle = rgbStr(lite,1);
-      rctx.lineWidth = Math.max(1.5, st.size/6);
-      rctx.beginPath();
-      rctx.moveTo(st.rlx!==undefined?st.rlx:x0+nx*st.size*0.28, st.rly!==undefined?st.rly:y0+ny*st.size*0.28);
-      rctx.lineTo(x1+nx*st.size*0.28, y1+ny*st.size*0.28); rctx.stroke();
-      st.rlx = x1+nx*st.size*0.28; st.rly = y1+ny*st.size*0.28;
-    } else if(b==="glaze"){
-      softLine(st, x0,y0,x1,y1, st.size*1.6, st.op*0.09, st.size*0.25);
-    } else if(b==="wash"){
-      softLine(st, x0,y0,x1,y1, st.size*2.2, st.op*0.14, st.size*0.5);
-    } else if(b==="blend"){
-      softLine(st, x0,y0,x1,y1, st.size*1.5, 0.06, st.size*0.5);
-    } else if(b==="sfumato"){
-      // 达·芬奇晕涂：两层大模糊叠加，"像烟雾一样没有边界"
-      softLine(st, x0,y0,x1,y1, st.size*1.8, st.op*0.04, st.size*0.8);
-      softLine(st, x0,y0,x1,y1, st.size*1.05, st.op*0.055, st.size*0.4);
-    } else {
-      for(const br of st.bristles){
-        if(br.dash && Math.random()<br.dash){ br.lx = undefined; continue; }  // 干扫断笔
-        const ox = br.off + Math.sin(st.dist*br.f + br.ph)*br.wob;
-        const px = x1+nx*ox, py = y1+ny*ox;
-        rctx.globalAlpha = Math.min(1, br.a);
-        rctx.strokeStyle = rgbStr(colAt(st, br.col, px, py),1);
-        rctx.lineWidth = Math.max(0.5, br.w);
-        rctx.beginPath();
-        rctx.moveTo(br.lx!==undefined?br.lx:x0+nx*ox, br.ly!==undefined?br.ly:y0+ny*ox);
-        rctx.lineTo(px,py);
-        rctx.stroke();
-        br.lx=px; br.ly=py;
-      }
-    }
-    rctx.restore();
-    st.lx=x1; st.ly=y1;
-  }
-
-  /* ---------- 动画循环 ---------- */
-  function pump(ts){
-    if(rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(pump);
-    const dt = Math.min(0.08, (ts-lastTs)/1000 || 0.016);
-    lastTs = ts;
-    // 队列积压越多画得越快，跟上模型的思路
-    const backlog = queue.length;
-    const boost = running ? Math.max(1, backlog/20) : Math.max(1, backlog/60);
-    let adv = 320 * speedFactor() * boost * dt;
-
-    while(adv > 0.5){
-      if(!cur){
-        const next = queue.shift();
-        if(!next){ if(!running) stopPump(); return; }
-        if(next.t==="stage"){ onStagePainted(next); continue; }
-        cur = prepStroke(next);
-        continue;
-      }
-      const step = Math.max(2, cur.size/5);
-      const consume = Math.min(adv, cur.len - cur.dist);
-      const target = cur.dist + consume;
-      while(cur.dist < target){
-        const d2 = Math.min(target, cur.dist + step);
-        const [ax,ay] = pointAt(cur, cur.dist);
-        const [bx,by] = pointAt(cur, d2);
-        drawSeg(cur, ax,ay,bx,by);
-        cur.dist = d2;
-      }
-      adv -= Math.max(consume, 0.5);
-      if(cur.dist >= cur.len - 0.001){
-        paintedStrokes++;
-        updateProgress();
-        cur = null;
-      }
-    }
-  }
-  let bgTicker = 0; // 标签页在后台时 rAF 不触发，用定时器兜底推进
-  function startPump(){
-    if(!rafId){ lastTs = performance.now(); rafId = requestAnimationFrame(pump); }
-    if(!bgTicker){
-      bgTicker = setInterval(()=>{
-        if(performance.now() - lastTs > 400) pump(performance.now());
-      }, 200);
-    }
-  }
-  function stopPump(){
-    if(rafId){ cancelAnimationFrame(rafId); rafId=0; }
-    if(bgTicker){ clearInterval(bgTicker); bgTicker=0; }
-  }
-
-  /* ---------- 阶段与进度 UI ---------- */
-  function addStageLi(name){
-    const li = document.createElement("li");
-    li.textContent = name;
-    stagesUl.appendChild(li);
-    return li;
-  }
-  function onStagePainted(ev){
-    [...stagesUl.children].forEach(li=>{
-      if(li.dataset.name===ev.name){ li.classList.add("active"); li.classList.remove("done"); }
-      else if(li.classList.contains("active")){ li.classList.remove("active"); li.classList.add("done"); }
-    });
-    setCaption(`<b>${ev.name}</b>　${ev.note||""}`);
-  }
-  function registerStage(ev){
-    stageSec.style.display = "block";
-    const li = addStageLi(ev.name);
-    li.dataset.name = ev.name;
-  }
-  function updateProgress(){
-    const el = t0 ? Math.round((performance.now()-t0)/1000) : 0;
-    setStatus(`<b>${modelLabel}</b> 执笔中<br>已落笔 ${paintedStrokes} / 收到 ${totalStrokes} 笔 · ${el}s${running?'<br><span class="pulse-dot"></span>模型仍在构思后续笔触…':""}`);
-  }
-
-  /* ---------- 开始 / 停止 ---------- */
-  btnStart.addEventListener("click", startReplay);
-  btnStop.addEventListener("click", ()=>{ if(abortCtl) abortCtl.abort(); });
-
-  async function startReplay(){
-    if(!srcData || running) return;
-    const apiKey = keyIn.value.trim();
-    if(!apiKey){
-      setStatus("⚠️ 先在上方填入你的 Anthropic API Key。");
-      keyIn.focus();
-      return;
-    }
-    persistKey();
-    running = true;
-    allEvents = []; metaEvt = null; queue = []; cur = null;
-    paintedStrokes = 0; totalStrokes = 0; stageNo = 0;
-    stagesUl.innerHTML = ""; stageSec.style.display = "none";
-    ctrlSec.style.display = "block";
-    btnStart.disabled = true; btnStop.style.display = "block";
-    btnAgain.disabled = true; btnSave.disabled = true; btnRTrace.disabled = true;
-    modelLabel = MODEL_LABEL;
-    t0 = performance.now();
-    initCanvas("#efe8da");
-    setStatus(`<span class="pulse-dot"></span>载入 Anthropic SDK…`);
-    setCaption(`<span class="pulse-dot"></span>正在唤醒 <b>${modelLabel}</b>…`);
-
-    abortCtl = new AbortController();
-    let Anthropic;
-    try{
-      Anthropic = await loadSDK();
-    }catch(err){
-      finishRun();
-      setStatus(`⚠️ Anthropic SDK 载入失败（需要联网访问 cdn.jsdelivr.net）。<br><span style="font-size:11px;">${err.message}</span>`);
-      return;
-    }
-    if(abortCtl.signal.aborted){ finishRun(); setStatus("已取消。"); return; }
-
-    const client = new Anthropic({ apiKey, dangerouslyAllowBrowser:true });
-    const stream = client.beta.messages.stream({
-      model: MODEL,
-      max_tokens: 64000,
-      thinking: { type:"adaptive" },
-      output_config: { effort:"medium" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      messages: [{
-        role: "user",
-        content: [
-          { type:"image", source:{ type:"base64", media_type:"image/jpeg", data:srcData.dataURL.split(",")[1] } },
-          { type:"text", text: buildPrompt(srcData.w, srcData.h, DETAIL[selDetail.value] || DETAIL.standard) },
-        ],
-      }],
-    });
-    abortCtl.signal.addEventListener("abort", ()=>stream.abort());
-
-    setStatus(`<span class="pulse-dot"></span><b>${modelLabel}</b> 正在端详画作、构思全部笔触…<br><span style="font-size:11px;">思考阶段约需 1~3 分钟，请稍候</span>`);
-    setCaption(`<span class="pulse-dot"></span><b>${modelLabel}</b> 正在端详这幅画，构思落笔顺序…`);
-    startPump();
-
-    // 模型输出的 NDJSON 笔触脚本：按行切分，逐条交给画布
-    let textBuf = "", sent = 0;
-    const emitLine = (line)=>{
-      line = line.trim();
-      if(!line || line.startsWith("```")) return;
-      let obj;
-      try{ obj = JSON.parse(line); }catch{ return; }
-      if(!obj || !["meta","stage","s","end"].includes(obj.t)) return;
-      if(obj.t==="s") sent++;
-      handleEvent(obj);
-    };
-    try{
-      for await (const ev of stream){
-        if(ev.type==="content_block_delta" && ev.delta.type==="text_delta"){
-          textBuf += ev.delta.text;
-          let nl;
-          while((nl = textBuf.indexOf("\n")) >= 0){
-            emitLine(textBuf.slice(0,nl));
-            textBuf = textBuf.slice(nl+1);
-          }
-        }
-      }
-      emitLine(textBuf);
-      const msg = await stream.finalMessage();
-      if(msg.stop_reason==="refusal") setStatus(`⚠️ 模型拒绝了这次请求${msg.stop_details?.explanation?`：${msg.stop_details.explanation}`:""}`);
-      else if(msg.stop_reason==="max_tokens") setStatus(`⚠️ 输出达到长度上限，已画出 ${sent} 笔。可改用「快速」档重试。`);
-      handleEvent({ t:"done", strokes:sent, seconds:Math.round((performance.now()-t0)/1000) });
-    }catch(err){
-      if(err instanceof Anthropic.APIUserAbortError || abortCtl?.signal.aborted){ setStatus("已取消。"); setCaption("已停止。"); }
-      else { setStatus(`⚠️ ${apiErrorText(Anthropic, err)}`); setCaption("⚠️ 这次没画成，原因见左侧「状态」。"); }
-    }
-    finishRun();
-  }
-
-  function handleEvent(ev){
-    switch(ev.t){
-      case "meta":
-        metaEvt = ev;
-        initCanvas(ev.bg);
-        if(ev.title) setCaption(`<span class="pulse-dot"></span><b>${modelLabel}</b> 判定此作为《${ev.title}》，开始铺有色底…`);
-        break;
-      case "stage":
-        stageNo++;
-        allEvents.push(ev); registerStage(ev); queue.push(ev);
-        break;
-      case "s":
-        ev._stg = stageNo;
-        allEvents.push(ev); queue.push(ev); totalStrokes++;
-        updateProgress();
-        break;
-      case "done":
-        setCaption(`✅ 模型落笔完毕（${ev.strokes} 笔，用时 ${ev.seconds}s），画布正在追赶播放…`);
-        break;
-      case "error":
-        setStatus(`⚠️ ${ev.msg}`);
-        break;
-      case "end": break;
-    }
-  }
-
-  function finishRun(){
-    running = false;
-    btnStop.style.display = "none";
-    btnStart.disabled = !srcData;
-    if(abortCtl){ abortCtl = null; }
-    if(totalStrokes>0){
-      btnAgain.disabled = false; btnSave.disabled = false; btnRTrace.disabled = false;
-      updateProgress();
-    }
-  }
-
-  /* ---------- 放映控制 ---------- */
-  btnAgain.addEventListener("click",()=>{
-    if(!allEvents.length || running) return;
-    queue = [...allEvents]; cur = null;
-    paintedStrokes = 0;
-    stagesUl.innerHTML = "";
-    allEvents.filter(e=>e.t==="stage").forEach(registerStage);
-    t0 = performance.now();
-    initCanvas(metaEvt?.bg);
-    startPump();
-  });
-  btnSave.addEventListener("click",()=>{
-    const a = document.createElement("a");
-    a.download = `AI重演_${modelLabel||"oil"}.png`;
-    a.href = rCanvas.toDataURL("image/png");
-    a.click();
-  });
-  btnRTrace.addEventListener("click",()=>{
-    traceOverlay.src = rCanvas.toDataURL("image/png");
-    traceOverlay.style.display = "block";
-    traceSection.style.display = "block";
-    showView("studio");
-  });
-
-  /* ---------- 调试：本地注入笔触（不经模型）---------- */
-  window.__atelierInject = (evts)=>{
-    if(!srcData) return "先上传一张图";
-    allEvents = []; queue = []; cur = null;
-    paintedStrokes = 0; totalStrokes = 0; stageNo = 0;
-    stagesUl.innerHTML = "";
-    modelLabel = "本地测试";
-    t0 = performance.now();
-    evts.forEach(handleEvent);
-    startPump();
-    return `injected ${evts.length} events`;
-  };
-
-  /* ---------- 进入页签时提示 Key 状态 ---------- */
-  tabReplay.addEventListener("click", ()=>{
-    if(running || totalStrokes>0) return;
-    setCaption(keyIn.value.trim()
-      ? `✅ API Key 已填好。上传画作，点「开始重演」。`
-      : `先在左侧填入你的 Anthropic API Key，再上传画作。`);
-  });
-})();
 </script>
+<!-- AI 画师：引擎 / 规划 / 模型 / 流程 / 界面 -->
+<script src="painter/engine.js"></script>
+<script src="painter/planner.js"></script>
+<script src="painter/ai.js"></script>
+<script src="painter/session.js"></script>
+<script src="painter/ui.js"></script>
 <!-- 3D 画室：Three.js 以 ES 模块从 CDN 载入，交给 studio3d.js -->
 <script type="importmap">
 { "imports": {
@@ -2260,6 +1051,6 @@ window.THREE3D = { THREE, OrbitControls, RoomEnvironment, RectAreaLightUniformsL
 window.dispatchEvent(new Event("three-ready"));
 </script>
 <script src="studio3d.js"></script>
-<script>showView("atelier3d");</script>
+<script>showView("replay");</script>
 </body>
 </html>

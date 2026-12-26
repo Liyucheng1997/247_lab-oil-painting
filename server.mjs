@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const PORT = 4370;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
-const MIME = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8" };
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8" };
 async function serveStatic(req, res) {
   let p = req.url.split("?")[0];
   if (p === "/") p = "/index.html";
