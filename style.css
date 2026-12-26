@@ -97,6 +97,9 @@ h1 em{font-style:normal;color:var(--primary)}
 .cutline{top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5)}
 #replay.compare :is(#ptOrig,.cutline){display:block}#replay.compare #ptFrame{cursor:ew-resize}
 
+#ptHand{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0;transition:opacity .45s}
+#replay:not([data-state=paint]) #ptHand{opacity:0!important}
+.round-btn.active{color:var(--primary-text);background:var(--primary-soft)}
 #ptBook{position:absolute;right:16px;top:0;bottom:104px;width:264px;display:none;flex-direction:column;padding:18px 18px 8px;border-radius:20px;background:var(--panel);box-shadow:var(--shadow-card);animation:rise .5s var(--ease-out)}
 #ptBook h2{font-size:15px;font-weight:600;letter-spacing:-.02em}
 #ptTitle{font-size:13px;color:var(--text-2)}

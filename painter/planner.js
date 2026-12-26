@@ -276,7 +276,9 @@ function workerMain(){
     hi.sort((a,b)=>mg[b]-mg[a]); const lines=[];
     const walk=(i,sg)=>{ const o=[]; let x=i%W,y=i/W|0,px=-gy[i]*sg,py=gx[i]*sg; for(let n=0;n<900;n++){ let b=-1,bs=.1; const pl=Math.hypot(px,py)||1; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++){ if(!dx&&!dy) continue; const q=(y+dy)*W+x+dx; if(x+dx<2||y+dy<2||x+dx>=W-2||y+dy>=H-2||!ed[q]) continue; const s=(dx*px+dy*py)/(Math.hypot(dx,dy)*pl)-.12*Math.hypot(dx,dy)+mg[q]/mx*.3; if(s>bs){ bs=s; b=q; } } if(b<0) break; const nx=b%W,ny=b/W|0; px=px/pl*.6+(nx-x)*.4; py=py/pl*.6+(ny-y)*.4; x=nx;y=ny; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++) ed[(y+dy)*W+x+dx]=0; o.push([x,y]); } return o; };
     for(const i of hi){ if(!ed[i]) continue; ed[i]=0; const a=walk(i,1),b=walk(i,-1).reverse(), ln=[...b,[i%W,i/W|0],...a]; if(ln.length*1.3<minLen) continue; let s=0; for(const q of ln) s+=mg[q[1]*W+q[0]]; s/=ln.length; lines.push([ln,s/mx,Math.pow(s,.6)*Math.sqrt(ln.length)*(sub?1:(.5+D[i]))]); }
-    lines.sort((a,b)=>b[2]-a[2]); return lines.slice(0,maxN);
+    lines.sort((a,b)=>b[2]-a[2]); const rest=lines.slice(0,maxN), out=[]; let x=W*.5,y=H*.2;       // 就近接着画下一条，手不用满画布乱跳
+    while(rest.length){ let bi=0,bd=1e9,rv=false; rest.forEach((l,k)=>{ const p=l[0][0],q=l[0][l[0].length-1], a=Math.hypot(p[0]-x,p[1]-y), b=Math.hypot(q[0]-x,q[1]-y), d=Math.min(a,b)-l[2]*.5; if(d<bd){ bd=d; bi=k; rv=b<a; } }); const l=rest.splice(bi,1)[0]; if(rv) l[0].reverse(); const e=l[0][l[0].length-1]; x=e[0]; y=e[1]; out.push(l); }
+    return out;
   }
   function drawLines(lines,col,R,al,seg){
     for(const [ln,s] of lines) for(let k=0;k<ln.length-8;k+=seg*.92|0){ const e=Math.min(ln.length-1,k+seg); let len=0; const w=(rnd()-.5)*1.4;
@@ -311,7 +313,7 @@ function workerMain(){
     const l=new Float32Array(N); for(let i=0;i<N;i++) l[i]=L(tgt[0][i],tgt[1][i],tgt[2][i]);
     const a=blur(l,U(2)), b=blur(l,U(12)), c=[], r=Math.max(3,U(6)|0);
     for(let y=r;y<H-r;y+=2) for(let x=r;x<W-r;x+=2){ const i=y*W+x, d=a[i]-b[i]; if(d<20||a[i]<140||(maskFn&&!maskFn(i,x,y))) continue; let ok=true; for(let q=-r;q<=r&&ok;q+=2) for(let p=-r;p<=r;p+=2) if(a[i+p+q*W]>a[i]){ ok=false; break; } if(ok) c.push([x,y,d*(.25+D[i])*Math.pow(a[i]/255,2)]); }
-    c.sort((p,q)=>q[2]-p[2]); let n=0;
+    c.sort((p,q)=>q[2]-p[2]); c.length=Math.min(c.length,maxN); c.sort((p,q)=>((p[1]/(H/5)|0)-(q[1]/(H/5)|0))||(((p[1]/(H/5)|0)&1)?q[0]-p[0]:p[0]-q[0])); let n=0;
     for(const [x,y,s] of c){ if(n>=maxN) break; const i=y*W+x, R=U(clamp(1.5+s*.05,1.6,style.name==="vangogh"||style.name==="monet"?6:4.2)), len=trace(x,y,R,tgt,R*(2+rnd()*4),34,null,label&&label[i]?regions[label[i]-1]:null); footprint(R,len); const q=mean(tgt,0,footN).map(v=>v*1.02+3);
       push({c:q,c1:q,a:.9,R,b:B.round,len,load:Math.min(.65,.2+style.impasto*.5)*boost,dry:.08,pick:.2}); n++; }
     return take();

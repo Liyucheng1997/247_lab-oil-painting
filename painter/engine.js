@@ -40,7 +40,8 @@ vec2 P(float u){ float a=u,b=u-1./3.,c=u-2./3.,d=u-1.;
   return aA.xy*(-4.5*b*c*d)+aA.zw*(13.5*a*c*d)+aB.xy*(-13.5*a*b*d)+aB.zw*(4.5*a*b*c); }
 void main(){
   int k=gl_VertexID/2; float side=float(gl_VertexID%2)*2.-1.;
-  float u=mix(aT.x,aT.y,float(k)/${SEG}.);
+  float jag=min(.25,aPar.x*.9/max(aT.z,1.));                 // 生长中的笔触，前沿按笔毛参差
+  float u=mix(aT.x>0.?max(0.,aT.x-jag):0.,aT.y,float(k)/${SEG}.);
   vec2 p=P(u), d=P(min(u+.02,1.))-P(max(u-.02,0.));
   float L=length(d); d=L>1e-4?d/L:vec2(1,0);
   float w=aPar.x; int b=int(aPar.w+.5);
@@ -64,6 +65,8 @@ void main(){
   float u=vUV.x, v=vUV.y, w=fPar.x, seed=fPar.y*91.7, load=fPar.z, len=fT.z, pick=fT.w, dry=fCol2.a;
   int b=int(fPar.w+.5);
   float s=u*len;
+  float ue=u+min(.25,w*.9/max(len,1.))*noise(vec2(v*clamp(w*.62,2.2,34.)*.8+seed*2.3,4.7));
+  if((fT.x>0.&&ue<=fT.x)||(fT.y<1.&&ue>fT.y)) discard;
   float nb=clamp(w*.62,2.2,34.);
   float n1=noise(vec2(v*nb+seed,s*.010+seed*.37));
   float n2=noise(vec2(v*nb*2.7+seed*1.9,s*.045));

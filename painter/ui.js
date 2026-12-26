@@ -15,7 +15,7 @@ const SAMPLES=[
 ];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-let engine=null, session=null, image=null, hand="auto", state="pick", title="", apiKey="", noAI=false, side=false, compare=false;
+let engine=null, puppet=null, session=null, image=null, hand="auto", state="pick", title="", apiKey="", noAI=false, side=false, compare=false;
 let pref={quality:"standard"}; try{ pref={...pref,...JSON.parse(localStorage.getItem(PREF)||"{}")}; }catch{}
 if(!S.QUALITY[pref.quality]) pref.quality="standard";
 try{ apiKey=localStorage.getItem(KEY)||""; }catch{}
@@ -31,7 +31,7 @@ async function load(src,remote){
   try{ await img.decode(); }catch{ toast(remote?"这张名画没下载下来，检查网络或换一张":"这张图片打不开，换一张试试"); return; }
   if(Math.min(img.naturalWidth,img.naturalHeight)<120){ toast("图片太小了，至少要 120 像素"); return; }
   if(Math.max(img.width/img.height,img.height/img.width)>4){ toast("图片太长了，裁一下再来"); return; }
-  image=img; $("ptPreview").src=img.src; $("ptOrig").src=img.src; go("ready");
+  puppet ||= new window.HandView($("ptStage"),$("ptFrame")); puppet.enabled=pref.hand!==false; puppet.load().catch(e=>console.warn(e)); image=img; $("ptPreview").src=img.src; $("ptOrig").src=img.src; go("ready");
 }
 const file=f=>{ if(f&&f.type.startsWith("image/")){ session?.stop(); session=null; load(URL.createObjectURL(f)); } else if(f) toast("请选一张图片"); };
 $("ptFile").onchange=e=>{ file(e.target.files[0]); e.target.value=""; };
@@ -81,17 +81,19 @@ async function start(){
     status:t=>{ if(session===mine) $("ptWait").textContent=t?`${t}…`:""; },
     warn:t=>session===mine&&toast(t,7000),
     done:i=>{ if(session!==mine) return; stage(9,true); $("ptDoneInfo").textContent=`${i.strokes.toLocaleString("zh-CN")} 笔${i.usage?.output?` · ${M.MODEL_LABEL} 执笔 · 约 $${(i.usage.input*4e-6+i.usage.output*20e-6).toFixed(2)}`:""}`; go("done"); },
-  });
+  },puppet);
   $("ptTitle").textContent="";
-  mine.player.speed=SPEEDS[speedI];
+  mine.player.speed=SPEEDS[speedI]; puppet.start();
   mine.start({ image, hand, quality:pref.quality, master:noAI||!apiKey?null:new M(apiKey) }).catch(e=>{ console.error(e); if(session===mine) toast(e.message,8000); });
 }
 const SPEEDS=[1,2,4]; let speedI=0;
 $("ptSpeed").onclick=()=>{ speedI=(speedI+1)%SPEEDS.length; $("ptSpeed").textContent=`${SPEEDS[speedI]}×`; if(session) session.player.speed=SPEEDS[speedI]; };
 function setPaused(p){ if(session) session.player.paused=p; $("ptPause").querySelector("use").setAttribute("href",p?"#i-play":"#i-pause"); $("ptPause").title=$("ptPause").ariaLabel=p?"继续":"暂停"; }
+const setHand=on=>{ $("ptHandBtn").classList.toggle("active",on); $("ptHandBtn").setAttribute("aria-pressed",on); if(puppet){ puppet.enabled=on; if(puppet.cv) puppet.cv.style.opacity=on&&puppet.on?1:0; } };
+$("ptHandBtn").onclick=()=>{ pref.hand=pref.hand===false; try{ localStorage.setItem(PREF,JSON.stringify(pref)); }catch{} setHand(pref.hand); }; setHand(pref.hand!==false);
 $("ptPause").onclick=()=>session&&setPaused(!session.player.paused);
-$("ptSkip").onclick=()=>{ if(!session) return; setPaused(false); session.player.flush(); if(!session.planned){ session.player.speed=30; $("ptSkip").disabled=true; setSay("快进","画师还在想后面几步，想到哪就画到哪"); } };
-$("ptReplay").onclick=()=>{ if(!session?.planned) return; compare=false; setSide(false); session.player.speed=SPEEDS[speedI]; $("ptSkip").disabled=false; stage(0); go("paint"); session.replay(); };
+$("ptSkip").onclick=()=>{ if(!session) return; setPaused(false); puppet.stop(); session.player.flush(); if(!session.planned){ session.player.speed=30; $("ptSkip").disabled=true; setSay("快进","画师还在想后面几步，想到哪就画到哪"); } };
+$("ptReplay").onclick=()=>{ if(!session?.planned) return; compare=false; setSide(false); session.player.speed=SPEEDS[speedI]; $("ptSkip").disabled=false; stage(0); go("paint"); puppet.start(); session.replay(); };
 
 /* ---------- 成品 ---------- */
 $("ptSave").onclick=async()=>{ const blob=await engine.toBlob(), a=document.createElement("a"); a.download=`${(title||"油画").replace(/[\\/:*?"<>|《》]/g,"")}.png`; a.href=URL.createObjectURL(blob); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
@@ -103,7 +105,7 @@ $("ptFrame").addEventListener("pointermove",e=>{ const r=$("ptFrame").getBoundin
 // 侧光：把灯压低，移动鼠标看颜料的起伏
 function setSide(on){ side=on; $("ptSide").classList.toggle("active",on); if(engine){ engine.light=on?[-1.2,-.6,.42]:[-.55,-.75,.95]; if(engine.live) engine.render(); } }
 $("ptSide").onclick=()=>setSide(!side);
-const _go=go; go=function(s){ if(s!=="done"&&s!=="paint"){ compare=false; } root.classList.toggle("compare",compare); _go(s); };
+const _go=go; go=function(s){ if(s!=="paint") puppet?.stop(); if(s!=="done"&&s!=="paint"){ compare=false; } root.classList.toggle("compare",compare); _go(s); };
 
 /* ---------- 放大细看：滚轮缩放，拖动平移，双击还原 ---------- */
 let z=1,zx=0,zy=0,drag=null; const fr=$("ptFrame");
@@ -116,5 +118,5 @@ fr.addEventListener("pointermove",e=>{ if(drag){ zx=e.clientX-drag[0]; zy=e.clie
 document.addEventListener("keydown",e=>{ if(!root.classList.contains("visible")||dlg.open||/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return; if(e.code==="Space"&&state==="paint"){ e.preventDefault(); $("ptPause").click(); } });
 
 go("pick");
-window.__painter={ get session(){return session;}, get engine(){return engine;}, load, setKey:k=>{ apiKey=k; } };   // 自动化测试用
+window.__painter={ get session(){return session;}, get engine(){return engine;}, get hand(){return puppet;}, load, setKey:k=>{ apiKey=k; } };   // 自动化测试用
 })();
